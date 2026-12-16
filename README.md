@@ -20,6 +20,21 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Production smoke test screenshots
+
+Screenshots from the live production smoke tests are in [`public/screenshots`](public/screenshots). See the [build log](BUILD_LOG.md) for the test summary.
+
+| Workflow | Screenshot |
+| --- | --- |
+| Workload intake | ![Workload intake](public/screenshots/workload.png) |
+| Workload submission | ![Workload submission](public/screenshots/wload.png) |
+| Cost calculation | ![Cost calculation](<public/screenshots/before calculating.png>) |
+| Results dashboard | ![Results dashboard](public/screenshots/dashboard.png) |
+| Savings graph | ![Savings graph](<public/screenshots/savings graph.png>) |
+| Email delivery | ![Email delivery](public/screenshots/email.png) |
+| Public report, page 1 | ![Public report, page 1](public/screenshots/report1p.png) |
+| Public report, page 2 | ![Public report, page 2](public/screenshots/report2p.png) |
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
