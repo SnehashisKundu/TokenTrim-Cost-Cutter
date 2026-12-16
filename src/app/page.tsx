@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { MODEL_CATALOG } from '@/data/models';
 import { generateCostReport } from '@/lib/costEngine';
 import {
@@ -8,6 +8,7 @@ import {
   QualityRequirement,
   TaskType,
   WorkloadLine,
+  WorkloadLineSchema,
 } from '@/types/workload';
 import ResultsDashboard from '@/components/ResultDashboard';
 import {
@@ -21,6 +22,18 @@ import {
 } from 'lucide-react';
 
 const STORAGE_KEY = 'meterline_workload_v1';
+
+function subscribeToHydration() {
+  return () => {};
+}
+
+function getClientHydrationSnapshot() {
+  return true;
+}
+
+function getServerHydrationSnapshot() {
+  return false;
+}
 
 const DEFAULT_LINES: WorkloadLine[] = [
   {
@@ -53,9 +66,31 @@ const DEFAULT_LINES: WorkloadLine[] = [
   },
 ];
 
+function getInitialLines(): WorkloadLine[] {
+  if (typeof window === 'undefined') return DEFAULT_LINES;
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = WorkloadLineSchema.array().safeParse(JSON.parse(saved));
+      if (parsed.success && parsed.data.length > 0) {
+        return parsed.data;
+      }
+    }
+  } catch {
+    // Ignore corrupt storage
+  }
+
+  return DEFAULT_LINES;
+}
+
 export default function HomePage() {
-  const [lines, setLines] = useState<WorkloadLine[]>(DEFAULT_LINES);
-  const [hydrated, setHydrated] = useState(false);
+  const [lines, setLines] = useState<WorkloadLine[]>(getInitialLines);
+  const hydrated = useSyncExternalStore(
+    subscribeToHydration,
+    getClientHydrationSnapshot,
+    getServerHydrationSnapshot
+  );
 
   // Plain-English intake state
   const [plainText, setPlainText] = useState('');
@@ -67,22 +102,6 @@ export default function HomePage() {
 
   // Review gate: user reviews AI-extracted fields before viewing cost report
   const [needsReviewConfirm, setNeedsReviewConfirm] = useState(false);
-
-  // Load persisted state from localStorage
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setLines(parsed);
-        }
-      }
-    } catch {
-      // Ignore corrupt storage
-    }
-    setHydrated(true);
-  }, []);
 
   // Persist to localStorage on every change
   useEffect(() => {
@@ -189,6 +208,8 @@ export default function HomePage() {
     setIntakeNotice(null);
   }
 
+  if (!hydrated) return null;
+
   const isInferred = (line: WorkloadLine, field: string) =>
     Boolean(line.inferredFields?.includes(field));
 
@@ -202,13 +223,13 @@ export default function HomePage() {
               M
             </div>
             <span className="font-bold tracking-tight text-white">
-              TokenTrim <span className="text-zinc-400 font-normal text-xs">by Meterline</span>
+              TokenTrim <span className="text-zinc-300 font-normal text-xs">by Meterline</span>
             </span>
           </div>
           <button
             type="button"
             onClick={resetSample}
-            className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-200 transition"
+            className="inline-flex items-center gap-1.5 text-xs text-zinc-300 hover:text-white transition"
           >
             <RotateCcw className="w-3.5 h-3.5" /> Reset Example
           </button>
@@ -224,7 +245,7 @@ export default function HomePage() {
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
             Stop paying frontier prices for routine LLM tokens.
           </h1>
-          <p className="text-base text-zinc-400">
+          <p className="text-base text-zinc-300">
             Describe your production workloads or enter token volumes below. We calculate exact savings across model right-sizing, prompt caching, 24h batching, and smart routing—backed by published provider rates.
           </p>
         </section>
@@ -239,7 +260,7 @@ export default function HomePage() {
               <Sparkles className="w-4 h-4 text-emerald-400" />
               Describe your workload in plain English (Optional)
             </label>
-            <span className="text-xs font-mono text-zinc-400">{plainText.length}/1500</span>
+            <span className="text-xs font-mono text-zinc-300">{plainText.length}/1500</span>
           </div>
 
           <form onSubmit={handlePlainEnglishParse} className="space-y-3">
@@ -250,11 +271,11 @@ export default function HomePage() {
               placeholder='e.g., "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets."'
               value={plainText}
               onChange={(e) => setPlainText(e.target.value)}
-              className="w-full rounded-xl bg-zinc-950 border border-zinc-700 p-3.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500"
+              className="w-full rounded-xl bg-zinc-950 border border-zinc-700 p-3.5 text-sm text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-500"
             />
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-zinc-400">
-                AI only parses your description into structured fields below. All cost math is 100% deterministic.
+              <p className="text-xs text-zinc-300">
+                AI only parses your description into structured fields below. All cost math is deterministic.
               </p>
               <button
                 type="submit"
@@ -307,9 +328,12 @@ export default function HomePage() {
                   className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 space-y-4"
                 >
                   <div className="flex items-center justify-between gap-3">
+                    <label htmlFor={`${line.id}-label`} className="sr-only">
+                      Workload {idx + 1} name
+                    </label>
                     <input
+                      id={`${line.id}-label`}
                       type="text"
-                      aria-label={`Workload ${idx + 1} name`}
                       value={line.label}
                       onChange={(e) => updateLine(idx, { label: e.target.value })}
                       className="bg-transparent border-b border-zinc-700 focus:border-emerald-500 text-base font-bold text-white focus:outline-none pb-1 w-full max-w-md"
@@ -319,7 +343,7 @@ export default function HomePage() {
                         type="button"
                         aria-label={`Remove ${line.label}`}
                         onClick={() => removeLine(idx)}
-                        className="text-zinc-500 hover:text-red-400 p-1 transition"
+                        className="text-zinc-400 hover:text-red-400 p-1 transition"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -329,13 +353,14 @@ export default function HomePage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
                     {/* Provider */}
                     <div>
-                      <label className="block text-zinc-400 mb-1">
+                      <label htmlFor={`${line.id}-provider`} className="block text-zinc-300 mb-1">
                         Provider{' '}
                         {isInferred(line, 'provider') && (
                           <span className="text-amber-400 font-mono">(Inferred)</span>
                         )}
                       </label>
                       <select
+                        id={`${line.id}-provider`}
                         value={line.provider}
                         onChange={(e) =>
                           updateLine(idx, { provider: e.target.value as ProviderId })
@@ -355,13 +380,14 @@ export default function HomePage() {
 
                     {/* Model */}
                     <div>
-                      <label className="block text-zinc-400 mb-1">
+                      <label htmlFor={`${line.id}-model`} className="block text-zinc-300 mb-1">
                         Current Model{' '}
                         {isInferred(line, 'modelId') && (
                           <span className="text-amber-400 font-mono">(Inferred)</span>
                         )}
                       </label>
                       <select
+                        id={`${line.id}-model`}
                         value={line.modelId}
                         onChange={(e) => updateLine(idx, { modelId: e.target.value })}
                         className={`w-full rounded-lg bg-zinc-950 border p-2.5 text-zinc-100 ${
@@ -378,13 +404,14 @@ export default function HomePage() {
 
                     {/* Task Type */}
                     <div>
-                      <label className="block text-zinc-400 mb-1">
+                      <label htmlFor={`${line.id}-task`} className="block text-zinc-300 mb-1">
                         Task Type{' '}
                         {isInferred(line, 'taskType') && (
                           <span className="text-amber-400 font-mono">(Inferred)</span>
                         )}
                       </label>
                       <select
+                        id={`${line.id}-task`}
                         value={line.taskType}
                         onChange={(e) => updateLine(idx, { taskType: e.target.value as TaskType })}
                         className={`w-full rounded-lg bg-zinc-950 border p-2.5 text-zinc-100 ${
@@ -402,13 +429,14 @@ export default function HomePage() {
 
                     {/* Quality Requirement */}
                     <div>
-                      <label className="block text-zinc-400 mb-1">
+                      <label htmlFor={`${line.id}-quality`} className="block text-zinc-300 mb-1">
                         Quality Bar{' '}
                         {isInferred(line, 'qualityRequirement') && (
                           <span className="text-amber-400 font-mono">(Inferred)</span>
                         )}
                       </label>
                       <select
+                        id={`${line.id}-quality`}
                         value={line.qualityRequirement}
                         onChange={(e) =>
                           updateLine(idx, {
@@ -429,13 +457,14 @@ export default function HomePage() {
 
                     {/* Requests/Month */}
                     <div>
-                      <label className="block text-zinc-400 mb-1">
+                      <label htmlFor={`${line.id}-reqs`} className="block text-zinc-300 mb-1">
                         Requests / Month{' '}
                         {isInferred(line, 'requestsPerMonth') && (
                           <span className="text-amber-400 font-mono">(Inferred)</span>
                         )}
                       </label>
                       <input
+                        id={`${line.id}-reqs`}
                         type="number"
                         min={0}
                         value={line.requestsPerMonth}
@@ -454,13 +483,14 @@ export default function HomePage() {
 
                     {/* Avg Input Tokens */}
                     <div>
-                      <label className="block text-zinc-400 mb-1">
+                      <label htmlFor={`${line.id}-in-tok`} className="block text-zinc-300 mb-1">
                         Avg Input Tokens{' '}
                         {isInferred(line, 'avgInputTokens') && (
                           <span className="text-amber-400 font-mono">(Inferred)</span>
                         )}
                       </label>
                       <input
+                        id={`${line.id}-in-tok`}
                         type="number"
                         min={1}
                         value={line.avgInputTokens}
@@ -479,13 +509,14 @@ export default function HomePage() {
 
                     {/* Avg Output Tokens */}
                     <div>
-                      <label className="block text-zinc-400 mb-1">
+                      <label htmlFor={`${line.id}-out-tok`} className="block text-zinc-300 mb-1">
                         Avg Output Tokens{' '}
                         {isInferred(line, 'avgOutputTokens') && (
                           <span className="text-amber-400 font-mono">(Inferred)</span>
                         )}
                       </label>
                       <input
+                        id={`${line.id}-out-tok`}
                         type="number"
                         min={0}
                         value={line.avgOutputTokens}
@@ -505,22 +536,22 @@ export default function HomePage() {
                     {/* Caching & Batching Sliders */}
                     <div className="space-y-2">
                       <div>
-                        <div className="flex justify-between text-zinc-400">
-                          <span>
+                        <div className="flex justify-between text-zinc-300">
+                          <label htmlFor={`${line.id}-prefix`}>
                             Repeated Prefix{' '}
                             {isInferred(line, 'repeatedPrefixShare') && (
                               <span className="text-amber-400 font-mono">(Inf)</span>
                             )}
-                          </span>
+                          </label>
                           <span className="font-mono text-zinc-200">
                             {Math.round(line.repeatedPrefixShare * 100)}%
                           </span>
                         </div>
                         <input
+                          id={`${line.id}-prefix`}
                           type="range"
                           min={0}
                           max={100}
-                          aria-label="Repeated prefix percentage"
                           value={Math.round(line.repeatedPrefixShare * 100)}
                           onChange={(e) =>
                             updateLine(idx, {
@@ -532,22 +563,22 @@ export default function HomePage() {
                       </div>
 
                       <div>
-                        <div className="flex justify-between text-zinc-400">
-                          <span>
+                        <div className="flex justify-between text-zinc-300">
+                          <label htmlFor={`${line.id}-batch`}>
                             24h Batchable{' '}
                             {isInferred(line, 'batchableShare') && (
                               <span className="text-amber-400 font-mono">(Inf)</span>
                             )}
-                          </span>
+                          </label>
                           <span className="font-mono text-zinc-200">
                             {Math.round(line.batchableShare * 100)}%
                           </span>
                         </div>
                         <input
+                          id={`${line.id}-batch`}
                           type="range"
                           min={0}
                           max={100}
-                          aria-label="Batchable traffic percentage"
                           value={Math.round(line.batchableShare * 100)}
                           onChange={(e) =>
                             updateLine(idx, {
@@ -572,7 +603,7 @@ export default function HomePage() {
               <h3 className="text-base font-bold text-amber-200 flex items-center gap-2">
                 <Calculator className="w-4 h-4" /> Review Extracted Fields Before Calculating
               </h3>
-              <p className="text-xs text-amber-100/80">
+              <p className="text-xs text-amber-100/90">
                 Verify the amber-highlighted assumptions above. Once confirmed, our deterministic engine will compute your savings breakdown.
               </p>
             </div>
