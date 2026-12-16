@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
         fallbackToManual: false,
         lines: validated.lines,
       });
-    } catch(err: any) {
+    } catch (err: unknown) {
       clearTimeout(timer);
       console.error('Gemini intake error:', err);
       return NextResponse.json(
