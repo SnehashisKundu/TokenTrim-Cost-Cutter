@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
 
     try {
       const response = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model:'gemini-3.5-flash-lite',
         contents: `${INTAKE_SYSTEM_PROMPT}\n\nUser workload description:\n"""${description}"""`,
         config: {
           responseMimeType: 'application/json',
@@ -94,8 +94,9 @@ export async function POST(req: NextRequest) {
         fallbackToManual: false,
         lines: validated.lines,
       });
-    } catch {
+    } catch(err: any) {
       clearTimeout(timer);
+      console.error('Gemini intake error:', err);
       return NextResponse.json(
         {
           fallbackToManual: true,
