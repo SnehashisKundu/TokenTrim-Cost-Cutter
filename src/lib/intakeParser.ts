@@ -22,37 +22,38 @@ Rules:
 4. IMPORTANT: List every field name that you estimated or assumed (not explicitly stated by the user) inside "inferredFields" so the UI can highlight them for user review.`;
 
 // JSON Schema passed to Gemini Structured Outputs
+// src/lib/intakeParser.ts (Sirf GEMINI_WORKLOAD_RESPONSE_SCHEMA ko isse replace karo)
 export const GEMINI_WORKLOAD_RESPONSE_SCHEMA = {
-  type: 'OBJECT',
+  type: 'object',
   properties: {
     lines: {
-      type: 'ARRAY',
+      type: 'array',
       items: {
-        type: 'OBJECT',
+        type: 'object',
         properties: {
-          id: { type: 'STRING' },
-          label: { type: 'STRING' },
+          id: { type: 'string' },
+          label: { type: 'string' },
           provider: {
-            type: 'STRING',
+            type: 'string',
             enum: ['openai', 'anthropic', 'google', 'mistral', 'deepseek', 'groq'],
           },
-          modelId: { type: 'STRING' },
-          requestsPerMonth: { type: 'INTEGER' },
-          avgInputTokens: { type: 'INTEGER' },
-          avgOutputTokens: { type: 'INTEGER' },
+          modelId: { type: 'string' },
+          requestsPerMonth: { type: 'integer' },
+          avgInputTokens: { type: 'integer' },
+          avgOutputTokens: { type: 'integer' },
           taskType: {
-            type: 'STRING',
+            type: 'string',
             enum: ['chat', 'classification', 'summarisation', 'code_generation', 'rag_qa', 'agentic'],
           },
           qualityRequirement: {
-            type: 'STRING',
+            type: 'string',
             enum: ['must_stay_frontier', 'good_enough', 'cheapest_that_works'],
           },
-          repeatedPrefixShare: { type: 'NUMBER' },
-          batchableShare: { type: 'NUMBER' },
+          repeatedPrefixShare: { type: 'number' },
+          batchableShare: { type: 'number' },
           inferredFields: {
-            type: 'ARRAY',
-            items: { type: 'STRING' },
+            type: 'array',
+            items: { type: 'string' },
           },
         },
         required: [
