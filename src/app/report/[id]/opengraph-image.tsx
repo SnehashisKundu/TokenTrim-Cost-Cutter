@@ -2,7 +2,6 @@ import { ImageResponse } from 'next/og';
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
 import { TotalCostReport } from '@/types/workload';
 
-export const runtime = 'nodejs';
 export const alt = 'Meterline LLM Cost Optimization Report';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
