@@ -1,3 +1,7 @@
+# What I build? 
+Companies often waste money running routine tasks like ticket tagging or basic support chats on expensive frontier LLMs. I built TokenTrim, a free, no-login audit tool where teams describe their workload in plain English and get a deterministic breakdown of exact savings across model right-sizing, prompt caching, batching, and smart routing—plus a PII-stripped shareable report for their team.
+
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
