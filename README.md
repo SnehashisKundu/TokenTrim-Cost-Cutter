@@ -49,3 +49,11 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+
+### Mobile Lighthouse Audit (2026-12-17)
+URL tested: `https://ai-tracker-cost-cutter.vercel.app` (Emulated Moto G Power, Slow 4G)
+- **Performance:** 89 / 100 (FCP 1.1s, LCP 1.1s, CLS 0, TBT 440ms)
+- **Accessibility:** 100 / 100
+- **Best Practices:** 100 / 100
+- **SEO:** 100 / 100
