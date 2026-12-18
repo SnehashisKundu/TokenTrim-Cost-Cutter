@@ -40,6 +40,11 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
 }
 
 body {
@@ -68,6 +73,19 @@ button:disabled {
   min-height: 100vh;
   background: var(--paper);
   color: var(--ink);
+  cursor: default;
+  caret-color: transparent;
+}
+
+.tokentrim-app a {
+  cursor: pointer;
+}
+
+.tokentrim-app input,
+.tokentrim-app textarea,
+.tokentrim-app select {
+  cursor: default;
+  caret-color: auto;
 }
 
 .site-header {
@@ -613,6 +631,8 @@ button:disabled {
   overflow: hidden;
   background: #090909;
   color: #ffffff;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .audit-hero-top {
