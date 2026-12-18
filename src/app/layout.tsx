@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { Fraunces, Schibsted_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Schibsted_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces" });
 const schibsted = Schibsted_Grotesk({
   subsets: ["latin"],
   variable: "--font-schibsted",
@@ -27,7 +26,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme="light"
-      className={`${fraunces.variable} ${schibsted.variable} ${jetbrains.variable}`}
+      className={`${schibsted.variable} ${jetbrains.variable}`}
     >
       <body className="font-[family-name:var(--font-schibsted)] antialiased">
         {children}

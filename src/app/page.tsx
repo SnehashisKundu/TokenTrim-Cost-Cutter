@@ -10,7 +10,7 @@ import {
   WorkloadLine,
   WorkloadLineSchema,
 } from '@/types/workload';
-import ResultsDashboard from '@/components/ResultDashboard';
+import dynamic from 'next/dynamic';
 import {
   Plus,
   Trash2,
@@ -19,6 +19,8 @@ import {
   RotateCcw,
   Scissors,
 } from 'lucide-react';
+
+const ResultsDashboard = dynamic(() => import('@/components/ResultDashboard'));
 
 const STORAGE_KEY = 'meterline_workload_v1';
 
