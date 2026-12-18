@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { Scissors } from 'lucide-react';
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
 import { TotalCostReport, WorkloadLine } from '@/types/workload';
 import ResultsDashboard from '@/components/ResultDashboard';
@@ -55,26 +56,20 @@ export default async function PublicReportPage({ params }: Props) {
   if (!record) notFound();
 
   return (
-    <main className="min-h-screen bg-zinc-950 text-zinc-100 py-10 px-4 sm:px-6">
-      <div className="max-w-5xl mx-auto space-y-8">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-6">
-          <div>
-            <span className="text-xs font-mono uppercase tracking-wider text-emerald-400">
-              Meterline Public Cost Audit
-            </span>
-            <h1 className="text-2xl font-bold mt-1">Shared Workload Optimization Report</h1>
-            <p className="text-sm text-zinc-400">
-              Personal and company identifiers have been stripped from this public view.
-            </p>
-          </div>
-          <Link
-            href="/"
-            className="px-4 py-2 rounded-lg bg-emerald-500 text-zinc-950 font-semibold text-sm hover:bg-emerald-400 transition"
-          >
-            Run Your Own Audit →
+    <main className="tokentrim-app min-h-screen public-report-page">
+      <header className="site-header">
+        <div className="site-header-inner">
+          <Link href="/" className="site-brand">
+            <Scissors aria-hidden="true" />
+            <span>TOKENTRIM</span>
+          </Link>
+          <Link href="/" className="reset-example">
+            Run your own audit
           </Link>
         </div>
+      </header>
 
+      <div className="public-report-content">
         <ResultsDashboard
           report={record.report}
           lines={record.lines}

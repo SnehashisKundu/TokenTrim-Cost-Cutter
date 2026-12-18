@@ -12,13 +12,12 @@ import {
 } from '@/types/workload';
 import ResultsDashboard from '@/components/ResultDashboard';
 import {
-  Sparkles,
   Plus,
   Trash2,
   AlertCircle,
   Calculator,
-  CheckCircle2,
   RotateCcw,
+  Scissors,
 } from 'lucide-react';
 
 const STORAGE_KEY = 'meterline_workload_v1';
@@ -33,6 +32,18 @@ function getClientHydrationSnapshot() {
 
 function getServerHydrationSnapshot() {
   return false;
+}
+
+function getInitialTheme(): 'light' | 'dark' {
+  if (typeof window === 'undefined') return 'light';
+
+  try {
+    const savedTheme = localStorage.getItem('tokentrim-theme');
+    return savedTheme === 'dark' ? 'dark' : 'light';
+  } catch (error) {
+    console.warn('Could not restore the saved theme preference.', error);
+    return 'light';
+  }
 }
 
 const DEFAULT_LINES: WorkloadLine[] = [
@@ -86,6 +97,8 @@ function getInitialLines(): WorkloadLine[] {
 
 export default function HomePage() {
   const [lines, setLines] = useState<WorkloadLine[]>(getInitialLines);
+  const [theme, setTheme] = useState<'light' | 'dark'>(getInitialTheme);
+  const [view, setView] = useState<'input' | 'results'>('input');
   const hydrated = useSyncExternalStore(
     subscribeToHydration,
     getClientHydrationSnapshot,
@@ -102,6 +115,10 @@ export default function HomePage() {
 
   // Review gate: user reviews AI-extracted fields before viewing cost report
   const [needsReviewConfirm, setNeedsReviewConfirm] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
 
   // Persist to localStorage on every change
   useEffect(() => {
@@ -121,6 +138,22 @@ export default function HomePage() {
       return null;
     }
   }, [lines]);
+
+  const formatMoney = (value: number) =>
+    value >= 100 ? `$${Math.round(value).toLocaleString('en-US')}` : `$${value.toFixed(2)}`;
+
+  function showResults() {
+    if (!report) {
+      setIntakeNotice({
+        type: 'warning',
+        text: 'We could not calculate this workload. Check the values and try again.',
+      });
+      return;
+    }
+
+    setNeedsReviewConfirm(false);
+    setView('results');
+  }
 
   async function handlePlainEnglishParse(e: React.FormEvent) {
     e.preventDefault();
@@ -206,6 +239,18 @@ export default function HomePage() {
     setLines(DEFAULT_LINES);
     setNeedsReviewConfirm(false);
     setIntakeNotice(null);
+    setView('input');
+  }
+
+  function toggleTheme() {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', nextTheme);
+    setTheme(nextTheme);
+    try {
+      localStorage.setItem('tokentrim-theme', nextTheme);
+    } catch (error) {
+      console.warn('Could not save the theme preference.', error);
+    }
   }
 
   if (!hydrated) return null;
@@ -214,76 +259,92 @@ export default function HomePage() {
     Boolean(line.inferredFields?.includes(field));
 
   return (
-    <main className="min-h-screen bg-zinc-950 text-zinc-100">
+    <main className="tokentrim-app min-h-screen" data-view={view}>
       {/* HEADER */}
-      <header className="border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur sticky top-0 z-20">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-emerald-500 flex items-center justify-center font-mono font-black text-zinc-950 text-sm">
-              M
-            </div>
-            <span className="font-bold tracking-tight text-white">
-              TokenTrim <span className="text-zinc-300 font-normal text-xs">by Meterline</span>
-            </span>
-          </div>
+      <header className="site-header sticky top-0 z-20">
+        <div className="site-header-inner">
           <button
             type="button"
-            onClick={resetSample}
-            className="inline-flex items-center gap-1.5 text-xs text-zinc-300 hover:text-white transition"
+            className="site-brand"
+            onClick={() => setView('input')}
+            aria-label="Edit workloads"
           >
-            <RotateCcw className="w-3.5 h-3.5" /> Reset Example
+            <Scissors aria-hidden="true" />
+            <span>TOKENTRIM</span>
           </button>
+          <div className="site-actions">
+            <button
+              type="button"
+              onClick={resetSample}
+              className="reset-example"
+            >
+              <RotateCcw aria-hidden="true" /> Reset Example
+            </button>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === 'dark' ? 'day' : 'night'} theme`}
+              className="theme-toggle"
+            >
+              {theme === 'dark' ? 'DAY' : 'NIGHT'}
+            </button>
+          </div>
         </div>
       </header>
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-10">
+      {view === 'input' && (
+      <>
+      <div className="entry-page">
         {/* HERO */}
-        <section className="space-y-3 max-w-3xl">
-          <p className="text-xs font-mono uppercase tracking-widest text-emerald-400">
-            Free LLM API Cost & Routing Audit • No Login Required
+        <section className="entry-hero">
+          <p className="eyebrow">
+            Free AI cost cutter · no login
           </p>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
-            Stop paying frontier prices for routine LLM tokens.
+          <h1>
+            Cut the <span>LLM</span> bill.
           </h1>
-          <p className="text-base text-zinc-300">
-            Describe your production workloads or enter token volumes below. We calculate exact savings across model right-sizing, prompt caching, 24h batching, and smart routing—backed by published provider rates.
+          <p>
+            Tell us what you run. We show which model, cache, batch and route to swap in, with the exact dollars each cut saves, from published provider rates.
           </p>
         </section>
+
+        <div className="cut-divider" aria-hidden="true">
+          <Scissors />
+          <span />
+        </div>
 
         {/* STEP 1: PLAIN-ENGLISH AI INTAKE */}
         <section
           aria-label="Plain-English Workload Intake"
-          className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 space-y-4"
+          className="intake-card"
         >
-          <div className="flex items-center justify-between">
-            <label htmlFor="plain-intake" className="text-sm font-bold text-white flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-emerald-400" />
-              Describe your workload in plain English (Optional)
+          <div className="intake-heading">
+            <label htmlFor="plain-intake" className="field-label">
+              Describe it in a sentence (optional)
             </label>
-            <span className="text-xs font-mono text-zinc-300">{plainText.length}/1500</span>
+            <span className="char-count">{plainText.length}/1500</span>
           </div>
 
-          <form onSubmit={handlePlainEnglishParse} className="space-y-3">
+          <form onSubmit={handlePlainEnglishParse} className="intake-form">
             <textarea
               id="plain-intake"
-              rows={3}
+              rows={4}
               maxLength={1500}
-              placeholder='e.g., "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets."'
+              placeholder="We run a support bot, 40k chats a month, plus a nightly job tagging 200k tickets."
               value={plainText}
               onChange={(e) => setPlainText(e.target.value)}
-              className="w-full rounded-xl bg-zinc-950 border border-zinc-700 p-3.5 text-sm text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-500"
+              className="intake-textarea"
             />
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-zinc-300">
-                AI only parses your description into structured fields below. All cost math is deterministic.
+            <div className="intake-footer">
+              <p>
+                AI only fills the fields. The cost math is deterministic.
               </p>
               <button
                 type="submit"
                 disabled={isParsing || !plainText.trim()}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-zinc-950 font-bold text-sm transition"
+                className="button-dark"
               >
-                <Sparkles className="w-4 h-4" />
-                {isParsing ? 'Extracting Fields...' : 'Auto-Fill Workload'}
+                {isParsing ? 'Auto-filling...' : 'Auto-fill'}
               </button>
             </div>
           </form>
@@ -291,66 +352,67 @@ export default function HomePage() {
           {intakeNotice && (
             <div
               role="status"
-              className={`rounded-xl p-3.5 text-xs flex items-start gap-2.5 border ${
+              className={`intake-notice ${
                 intakeNotice.type === 'warning'
-                  ? 'bg-amber-950/30 border-amber-500/40 text-amber-200'
-                  : 'bg-emerald-950/30 border-emerald-500/40 text-emerald-200'
+                  ? 'intake-notice-warning'
+                  : 'intake-notice-info'
               }`}
             >
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <AlertCircle aria-hidden="true" />
               <span>{intakeNotice.text}</span>
             </div>
           )}
         </section>
 
         {/* STEP 2: STRUCTURED WORKLOAD LINES EDITOR */}
-        <section aria-label="Workload Configuration" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-white">
-              Workload Lines ({lines.length})
+        <section aria-label="Workload Configuration" className="workload-section">
+          <div className="workload-section-heading">
+            <h2>
+              Your workloads <span>{lines.length}</span>
             </h2>
             <button
               type="button"
               onClick={addLine}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-100 transition"
+              className="button-outline"
             >
-              <Plus className="w-3.5 h-3.5" /> Add Workload Line
+              <Plus aria-hidden="true" /> Add workload
             </button>
           </div>
 
-          <div className="space-y-4">
+          <div className="workload-list">
             {lines.map((line, idx) => {
               const providerModels = MODEL_CATALOG.filter((m) => m.provider === line.provider);
 
               return (
                 <div
                   key={line.id}
-                  className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 space-y-4"
+                  className="workload-card"
                 >
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="workload-card-heading">
                     <label htmlFor={`${line.id}-label`} className="sr-only">
                       Workload {idx + 1} name
                     </label>
+                    <span className="workload-index">{String(idx + 1).padStart(2, '0')}</span>
                     <input
                       id={`${line.id}-label`}
                       type="text"
                       value={line.label}
                       onChange={(e) => updateLine(idx, { label: e.target.value })}
-                      className="bg-transparent border-b border-zinc-700 focus:border-emerald-500 text-base font-bold text-white focus:outline-none pb-1 w-full max-w-md"
+                      className="workload-name"
                     />
                     {lines.length > 1 && (
                       <button
                         type="button"
                         aria-label={`Remove ${line.label}`}
                         onClick={() => removeLine(idx)}
-                        className="text-zinc-400 hover:text-red-400 p-1 transition"
+                        className="remove-workload"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     )}
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                  <div className="workload-fields">
                     {/* Provider */}
                     <div>
                       <label htmlFor={`${line.id}-provider`} className="block text-zinc-300 mb-1">
@@ -534,60 +596,52 @@ export default function HomePage() {
                     </div>
 
                     {/* Caching & Batching Sliders */}
-                    <div className="space-y-2">
-                      <div>
-                        <div className="flex justify-between text-zinc-300">
-                          <label htmlFor={`${line.id}-prefix`}>
-                            Repeated Prefix{' '}
-                            {isInferred(line, 'repeatedPrefixShare') && (
-                              <span className="text-amber-400 font-mono">(Inf)</span>
-                            )}
-                          </label>
-                          <span className="font-mono text-zinc-200">
-                            {Math.round(line.repeatedPrefixShare * 100)}%
-                          </span>
-                        </div>
-                        <input
-                          id={`${line.id}-prefix`}
-                          type="range"
-                          min={0}
-                          max={100}
-                          value={Math.round(line.repeatedPrefixShare * 100)}
-                          onChange={(e) =>
-                            updateLine(idx, {
-                              repeatedPrefixShare: Number(e.target.value) / 100,
-                            })
-                          }
-                          className="w-full accent-emerald-500"
-                        />
+                    <div>
+                      <div className="range-label">
+                        <label htmlFor={`${line.id}-prefix`}>
+                          Repeated Prefix{' '}
+                          {isInferred(line, 'repeatedPrefixShare') && (
+                            <span className="inferred-tag">(Inf)</span>
+                          )}
+                        </label>
+                        <span>{Math.round(line.repeatedPrefixShare * 100)}%</span>
                       </div>
+                      <input
+                        id={`${line.id}-prefix`}
+                        type="range"
+                        min={0}
+                        max={100}
+                        value={Math.round(line.repeatedPrefixShare * 100)}
+                        onChange={(e) =>
+                          updateLine(idx, {
+                            repeatedPrefixShare: Number(e.target.value) / 100,
+                          })
+                        }
+                      />
+                    </div>
 
-                      <div>
-                        <div className="flex justify-between text-zinc-300">
-                          <label htmlFor={`${line.id}-batch`}>
-                            24h Batchable{' '}
-                            {isInferred(line, 'batchableShare') && (
-                              <span className="text-amber-400 font-mono">(Inf)</span>
-                            )}
-                          </label>
-                          <span className="font-mono text-zinc-200">
-                            {Math.round(line.batchableShare * 100)}%
-                          </span>
-                        </div>
-                        <input
-                          id={`${line.id}-batch`}
-                          type="range"
-                          min={0}
-                          max={100}
-                          value={Math.round(line.batchableShare * 100)}
-                          onChange={(e) =>
-                            updateLine(idx, {
-                              batchableShare: Number(e.target.value) / 100,
-                            })
-                          }
-                          className="w-full accent-emerald-500"
-                        />
+                    <div>
+                      <div className="range-label">
+                        <label htmlFor={`${line.id}-batch`}>
+                          24h Batchable{' '}
+                          {isInferred(line, 'batchableShare') && (
+                            <span className="inferred-tag">(Inf)</span>
+                          )}
+                        </label>
+                        <span>{Math.round(line.batchableShare * 100)}%</span>
                       </div>
+                      <input
+                        id={`${line.id}-batch`}
+                        type="range"
+                        min={0}
+                        max={100}
+                        value={Math.round(line.batchableShare * 100)}
+                        onChange={(e) =>
+                          updateLine(idx, {
+                            batchableShare: Number(e.target.value) / 100,
+                          })
+                        }
+                      />
                     </div>
                   </div>
                 </div>
@@ -596,29 +650,45 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* STEP 3: REVIEW CONFIRMATION GATE (AFTER AI INTAKE) OR LIVE RESULTS */}
-        {needsReviewConfirm ? (
-          <div className="rounded-2xl border border-amber-500/50 bg-amber-950/20 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <h3 className="text-base font-bold text-amber-200 flex items-center gap-2">
-                <Calculator className="w-4 h-4" /> Review Extracted Fields Before Calculating
-              </h3>
-              <p className="text-xs text-amber-100/90">
-                Verify the amber-highlighted assumptions above. Once confirmed, our deterministic engine will compute your savings breakdown.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setNeedsReviewConfirm(false)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm transition shrink-0"
-            >
-              <CheckCircle2 className="w-4 h-4" /> Confirm & Calculate Savings
-            </button>
+        {needsReviewConfirm && (
+          <div className="review-confirmation" role="status">
+            <Calculator aria-hidden="true" />
+            <p>
+              Review the highlighted fields above. Selecting “Confirm & see what gets cut”
+              accepts the extracted values and opens your audit.
+            </p>
           </div>
-        ) : (
-          report && <ResultsDashboard report={report} lines={lines} />
         )}
       </div>
+      <footer className="estimate-bar">
+        <div className="estimate-bar-inner">
+          <div className="estimate-cost">
+            <span className="estimate-label">Estimated cut</span>
+            <div>
+              <s>{report ? formatMoney(report.currentMonthlySpend) : '—'}</s>
+              <span aria-hidden="true">→</span>
+              <strong>{report ? formatMoney(report.meterlineMonthlySpend) : '—'}<small>/mo</small></strong>
+            </div>
+          </div>
+          <div className="estimate-year">
+            <span className="estimate-label">Saved per year</span>
+            <strong>{report ? formatMoney(report.totalAnnualSavings) : '—'}</strong>
+          </div>
+          <button type="button" onClick={showResults} disabled={!report} className="button-signal">
+            {needsReviewConfirm ? 'Confirm & see what gets cut' : 'See what gets cut'}
+          </button>
+        </div>
+      </footer>
+      </>
+      )}
+
+      {view === 'results' && report && (
+        <ResultsDashboard
+          report={report}
+          lines={lines}
+          onEdit={() => setView('input')}
+        />
+      )}
     </main>
   );
 }

@@ -1,20 +1,19 @@
 'use client';
 
 import React, { useState } from 'react';
+import { MODEL_CATALOG } from '@/data/models';
 import { TotalCostReport, WorkloadLine } from '@/types/workload';
 import {
-  Check,
-  Copy,
-  TrendingDown,
-  Sparkles,
-  PhoneCall,
-  Bell,
-  Mail,
-  ShieldCheck,
   ArrowRight,
+  Bell,
+  Check,
   ChevronDown,
   ChevronUp,
+  Copy,
   Info,
+  Mail,
+  PhoneCall,
+  ShieldCheck,
 } from 'lucide-react';
 
 interface ResultsDashboardProps {
@@ -22,6 +21,7 @@ interface ResultsDashboardProps {
   lines: WorkloadLine[];
   existingReportId?: string;
   isPublicView?: boolean;
+  onEdit?: () => void;
 }
 
 export default function ResultsDashboard({
@@ -29,6 +29,7 @@ export default function ResultsDashboard({
   lines,
   existingReportId,
   isPublicView = false,
+  onEdit,
 }: ResultsDashboardProps) {
   const [reportId, setReportId] = useState<string | undefined>(existingReportId);
   const [shareUrl, setShareUrl] = useState<string>(
@@ -38,97 +39,79 @@ export default function ResultsDashboard({
   );
   const [copied, setCopied] = useState(false);
   const [showMathDetails, setShowMathDetails] = useState(false);
-
-  // Lead form state
   const [email, setEmail] = useState('');
   const [companyName, setCompanyName] = useState('');
   const [role, setRole] = useState('');
   const [monthlySpendBand, setMonthlySpendBand] = useState('$1k - $10k/mo');
   const [savingStatus, setSavingStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
-
-  // Low-savings price drop alert state
   const [alertEmail, setAlertEmail] = useState('');
   const [alertSaved, setAlertSaved] = useState(false);
+  const [alertSaving, setAlertSaving] = useState(false);
 
   const isHighSavings = report.totalMonthlySavings > 1000;
   const isAlreadyEfficient = report.totalMonthlySavings < 50;
-
   const savingsPct =
     report.currentMonthlySpend > 0
       ? Math.round((report.totalMonthlySavings / report.currentMonthlySpend) * 100)
       : 0;
-
-  const formatMoney = (val: number) =>
-    val >= 100 ? `$${Math.round(val).toLocaleString('en-US')}` : `$${val.toFixed(2)}`;
+  const formatMoney = (value: number) =>
+    value >= 100 ? `$${Math.round(value).toLocaleString('en-US')}` : `$${value.toFixed(2)}`;
 
   const leversList = [
+    { label: 'Model right-sizing', value: report.aggregatedLevers.downgradeSavings },
+    { label: 'Prompt prefix caching', value: report.aggregatedLevers.cachingSavings },
+    { label: 'Async batch pricing (24h)', value: report.aggregatedLevers.batchSavings },
+    { label: 'Easy-query smart routing (30%)', value: report.aggregatedLevers.routingSavings },
     {
-      label: '1. Model Right-Sizing (Downgrade)',
-      value: report.aggregatedLevers.downgradeSavings,
-      color: 'bg-emerald-400',
-    },
-    {
-      label: '2. Prompt Prefix Caching',
-      value: report.aggregatedLevers.cachingSavings,
-      color: 'bg-teal-400',
-    },
-    {
-      label: '3. Async Batch Pricing (24h)',
-      value: report.aggregatedLevers.batchSavings,
-      color: 'bg-cyan-400',
-    },
-    {
-      label: '4. Easy-Query Smart Routing (30%)',
-      value: report.aggregatedLevers.routingSavings,
-      color: 'bg-sky-400',
-    },
-    {
-      label: '5. Meterline Committed Capacity (20%)',
+      label: 'Meterline committed capacity (20%)',
       value: report.aggregatedLevers.committedDiscountSavings,
-      color: 'bg-indigo-400',
     },
   ];
-  const maxLever = Math.max(...leversList.map((l) => l.value), 1);
+  const maxLever = Math.max(...leversList.map((lever) => lever.value), 1);
 
   async function handleGenerateShareLink() {
     if (shareUrl) {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2500);
+      } catch (error) {
+        setErrorMsg(error instanceof Error ? error.message : 'Could not copy the report link.');
+      }
       return;
     }
 
     setSavingStatus('saving');
     setErrorMsg('');
     try {
-      const res = await fetch('/api/reports', {
+      const response = await fetch('/api/reports', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reportId, lines }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Could not generate link');
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not generate link');
       setReportId(data.reportId);
       setShareUrl(data.shareUrl);
       await navigator.clipboard.writeText(data.shareUrl);
       setCopied(true);
       setSavingStatus('idle');
       setTimeout(() => setCopied(false), 2500);
-    } catch (err: unknown) {
+    } catch (error: unknown) {
       setSavingStatus('error');
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to create share link');
+      setErrorMsg(error instanceof Error ? error.message : 'Failed to create share link');
     }
   }
 
-  async function handleSaveAndEmailReport(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleSaveAndEmailReport(event: React.FormEvent) {
+    event.preventDefault();
     if (!email.trim()) return;
 
     setSavingStatus('saving');
     setErrorMsg('');
     try {
-      const res = await fetch('/api/reports', {
+      const response = await fetch('/api/reports', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -142,22 +125,25 @@ export default function ResultsDashboard({
           },
         }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to save report');
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Failed to save report');
       setReportId(data.reportId);
       setShareUrl(data.shareUrl);
       setSavingStatus('saved');
-    } catch (err: unknown) {
+    } catch (error: unknown) {
       setSavingStatus('error');
-      setErrorMsg(err instanceof Error ? err.message : 'Something went wrong');
+      setErrorMsg(error instanceof Error ? error.message : 'Something went wrong');
     }
   }
 
-  async function handlePriceDropSignup(e: React.FormEvent) {
-    e.preventDefault();
+  async function handlePriceDropSignup(event: React.FormEvent) {
+    event.preventDefault();
     if (!alertEmail.trim()) return;
+
+    setAlertSaving(true);
+    setErrorMsg('');
     try {
-      await fetch('/api/reports', {
+      const response = await fetch('/api/reports', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -166,393 +152,311 @@ export default function ResultsDashboard({
           lead: { email: alertEmail.trim(), role: 'Price Drop Alert Subscriber' },
         }),
       });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not save your price alert.');
       setAlertSaved(true);
-    } catch {
-      setAlertSaved(true);
+    } catch (error: unknown) {
+      setErrorMsg(error instanceof Error ? error.message : 'Could not save your price alert.');
+    } finally {
+      setAlertSaving(false);
     }
   }
 
   return (
-    <section aria-label="Optimization Results" className="space-y-8">
-      {/* SCREENSHOT-WORTHY SUMMARY RIBBON */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-900/90 px-4 py-3 text-xs">
-        <div className="flex flex-wrap items-center gap-2 font-mono">
-          <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">
-            {savingsPct}% COST REDUCTION
-          </span>
-          <span className="text-zinc-300">
-            {formatMoney(report.totalAnnualSavings)}/yr potential savings across {lines.length}{' '}
-            workload{lines.length === 1 ? '' : 's'}
-          </span>
-        </div>
-        <span className="text-zinc-400 font-mono">TokenTrim Audit // Meterline</span>
-      </div>
-
-      {/* 1. HEADLINE NUMBERS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-5">
-          <p className="text-xs font-mono uppercase text-zinc-400">Current Monthly Spend</p>
-          <p className="text-3xl font-bold text-zinc-100 mt-2">
-            {formatMoney(report.currentMonthlySpend)}
-            <span className="text-sm font-normal text-zinc-400">/mo</span>
-          </p>
+    <section className="audit-view" aria-label="Optimization Results">
+      <div className="audit-hero">
+        <div className="audit-hero-top">
+          <div className="audit-hero-inner">
+            <p className="audit-eyebrow">
+              Audit no. 0001 <span>·</span> {lines.length} workloads <span>·</span> you pay today
+            </p>
+            <div className="current-spend">
+              <span>{formatMoney(report.currentMonthlySpend)}</span>
+              <small>/mo</small>
+              <i aria-hidden="true" />
+            </div>
+          </div>
         </div>
 
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-5">
-          <p className="text-xs font-mono uppercase text-zinc-400">Optimised List Spend</p>
-          <p className="text-3xl font-bold text-teal-300 mt-2">
-            {formatMoney(report.optimisedMonthlySpend)}
-            <span className="text-sm font-normal text-zinc-400">/mo</span>
-          </p>
-          <p className="text-xs text-zinc-400 mt-1">Via downgrade, caching, batch & routing</p>
-        </div>
-
-        <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/20 p-5">
-          <p className="text-xs font-mono uppercase text-emerald-300">With Meterline (20% Off)</p>
-          <p className="text-3xl font-bold text-emerald-400 mt-2">
-            {formatMoney(report.meterlineMonthlySpend)}
-            <span className="text-sm font-normal text-emerald-300/80">/mo</span>
-          </p>
-          <p className="text-xs text-emerald-300/90 mt-1">Committed capacity + routing gateway</p>
-        </div>
-
-        <div className="rounded-xl border border-emerald-500 bg-gradient-to-br from-emerald-950/60 to-zinc-900 p-5">
-          <p className="text-xs font-mono uppercase text-emerald-300 flex items-center gap-1.5">
-            <TrendingDown className="w-4 h-4" /> Total Annual Savings
-          </p>
-          <p className="text-3xl font-extrabold text-white mt-2">
-            {formatMoney(report.totalAnnualSavings)}
-            <span className="text-sm font-normal text-zinc-300">/yr</span>
-          </p>
-          <p className="text-xs text-emerald-300 mt-1">
-            {formatMoney(report.totalMonthlySavings)}/mo saved
-          </p>
+        <div className="audit-savings">
+          <div className="audit-hero-inner">
+            <p className="audit-eyebrow">You could pay</p>
+            <div className="optimized-spend">
+              {formatMoney(report.meterlineMonthlySpend)}
+              <small>/mo</small>
+            </div>
+            <h1>
+              That cuts {formatMoney(report.totalAnnualSavings)} a year (
+              {formatMoney(report.totalMonthlySavings)} a month).
+            </h1>
+          </div>
         </div>
       </div>
 
-      {/* 2. CONDITIONAL BANNER: HIGH SAVINGS (>$1,000/mo) OR HONEST LOW SAVINGS (<$50/mo) */}
-      {isHighSavings && (
-        <div className="rounded-2xl border border-emerald-500/60 bg-gradient-to-r from-emerald-950/70 via-zinc-900 to-zinc-900 p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">
-              <Sparkles className="w-3.5 h-3.5" /> High-Volume Workload Detected
-            </span>
-            <h3 className="text-xl font-bold text-white">
-              Capture {formatMoney(report.totalAnnualSavings)}/yr without rewriting your app
-            </h3>
-            <p className="text-sm text-zinc-300 max-w-2xl">
-              Meterline’s drop-in OpenAI-compatible gateway handles automatic model routing, prefix caching, and gives you a flat 20% committed-use discount across providers.
-            </p>
-          </div>
-          <a
-            href="#save-report-section"
-            className="shrink-0 inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm transition"
-          >
-            <PhoneCall className="w-4 h-4" /> Book Architecture Call
-          </a>
-        </div>
-      )}
-
-      {isAlreadyEfficient && (
-        <div className="rounded-2xl border border-zinc-700 bg-zinc-900/90 p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="space-y-1">
-            <h3 className="text-lg font-bold text-zinc-100">
-              Your stack is already lean ({formatMoney(report.totalMonthlySavings)}/mo delta)
-            </h3>
-            <p className="text-sm text-zinc-300 max-w-xl">
-              We won’t invent fake savings—you’re already near the efficiency frontier for this volume. Drop your email and we’ll alert you the day a provider cuts token prices for your exact models.
-            </p>
-          </div>
-          {alertSaved ? (
-            <span className="text-sm font-medium text-emerald-400 flex items-center gap-1.5">
-              <Check className="w-4 h-4" /> Subscribed to stack price alerts
-            </span>
-          ) : (
-            <form onSubmit={handlePriceDropSignup} className="flex w-full md:w-auto gap-2">
-              <label htmlFor="price-drop-email" className="sr-only">
-                Email for price drop alerts
-              </label>
-              <input
-                id="price-drop-email"
-                type="email"
-                required
-                placeholder="you@company.com"
-                value={alertEmail}
-                onChange={(e) => setAlertEmail(e.target.value)}
-                className="px-3.5 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-sm text-zinc-100 focus:outline-none focus:border-emerald-500"
-              />
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-sm transition shrink-0"
-              >
-                <Bell className="w-4 h-4" /> Tell me when prices drop
+      <div className="audit-content">
+        <section className="audit-levers" aria-labelledby="audit-levers-heading">
+          <div className="audit-section-heading">
+            <div>
+              <h2 id="audit-levers-heading">What got cut</h2>
+              <p>
+                Applied in order so nothing is counted twice: caching and batching run on the
+                post-downgrade model.
+              </p>
+            </div>
+            {!isPublicView && (
+              <button type="button" className="text-action" onClick={handleGenerateShareLink}>
+                {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                {copied ? 'Copied' : shareUrl ? 'Copy report link' : 'Share report'}
               </button>
-            </form>
-          )}
-        </div>
-      )}
-
-      {/* 3. SAVINGS BY LEVER CHART (ORDERED EXECUTION) */}
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <h3 className="text-lg font-bold text-white">Where Your Savings Come From</h3>
-            <p className="text-xs text-zinc-400">
-              Applied sequentially so savings never double-count: caching and batching are computed on the post-downgrade model.
-            </p>
+            )}
           </div>
-          {!isPublicView && (
+
+          <div className="lever-list">
+            {leversList.map((lever, index) => {
+              const percentage = Math.min(100, Math.round((lever.value / maxLever) * 100));
+              return (
+                <div className="lever-row" key={lever.label}>
+                  <div className="lever-label">
+                    <span>{index + 1}. {lever.label}</span>
+                    <strong>{formatMoney(lever.value)}/mo</strong>
+                  </div>
+                  <div className="lever-track">
+                    <span
+                      className={index === 0 ? 'lever-fill lever-fill-primary' : 'lever-fill'}
+                      style={{ width: `${lever.value > 0 ? Math.max(percentage, 3) : 0}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="math-details">
             <button
               type="button"
-              onClick={handleGenerateShareLink}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-zinc-700 bg-zinc-950 hover:bg-zinc-800 text-xs font-semibold text-zinc-200 transition"
+              aria-expanded={showMathDetails}
+              onClick={() => setShowMathDetails((previous) => !previous)}
             >
-              {copied ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-emerald-400" /> Copied Public Share URL!
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5" /> Share Public Report Link
-                </>
-              )}
+              <Info aria-hidden="true" />
+              {showMathDetails ? 'Hide calculation details' : 'How this math works'}
+              {showMathDetails ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
             </button>
-          )}
-        </div>
-
-        <div className="space-y-3 pt-2">
-          {leversList.map((lever) => {
-            const pct = Math.min(100, Math.round((lever.value / maxLever) * 100));
-            return (
-              <div key={lever.label} className="space-y-1">
-                <div className="flex justify-between text-xs">
-                  <span className="text-zinc-200 font-medium">{lever.label}</span>
-                  <span className="font-mono text-zinc-200">{formatMoney(lever.value)}/mo</span>
-                </div>
-                <div className="h-2.5 w-full rounded-full bg-zinc-800 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${lever.color} transition-all duration-500`}
-                    style={{ width: `${lever.value > 0 ? Math.max(pct, 3) : 0}%` }}
-                  />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* EXPANDABLE MATH METHODOLOGY ACCORDION */}
-        <div className="pt-2 border-t border-zinc-800/80">
-          <button
-            type="button"
-            aria-expanded={showMathDetails}
-            onClick={() => setShowMathDetails((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400 hover:text-emerald-300 transition"
-          >
-            <Info className="w-3.5 h-3.5" />
-            {showMathDetails ? 'Hide calculation order & anti-double-counting rules' : 'How this math works (no double-counting)'}
-            {showMathDetails ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-          </button>
-
-          {showMathDetails && (
-            <ol className="mt-3 space-y-1.5 text-xs text-zinc-300 list-decimal list-inside bg-zinc-950/80 p-4 rounded-xl border border-zinc-800">
-              <li>
-                <strong>Model Downgrade:</strong> Selects the cheapest catalog model meeting your task quality tier (`Tier 1`, `2`, or `3`). All subsequent levers calculate against this model&apos;s rates—never the expensive baseline.
-              </li>
-              <li>
-                <strong>Prompt Caching:</strong> Applies the recommended model&apos;s published cache-read discount strictly to the repeated prefix share of input tokens.
-              </li>
-              <li>
-                <strong>Batch Pricing:</strong> Applies the provider&apos;s 24-hour async batch discount (typically 50%) to the remaining post-cache spend on batchable traffic.
-              </li>
-              <li>
-                <strong>Smart Routing:</strong> If your quality requirement keeps you on a flagship or mid-tier model, assumes 30% of easy queries route to that provider&apos;s small model. Zeroed (`$0`) if already downgraded to a small model.
-              </li>
-              <li>
-                <strong>Meterline Committed Capacity:</strong> Applies a flat 20% committed-use discount on top of your optimised spend.
-              </li>
-            </ol>
-          )}
-        </div>
-      </div>
-
-      {/* 4. PER-LINE BREAKDOWN & TOP 3 MODELS COMPARISON */}
-      <div className="space-y-4">
-        <h3 className="text-lg font-bold text-white">Workload Line Breakdown</h3>
-        {report.lineResults.map((item) => (
-          <div
-            key={item.lineId}
-            className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-5"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-800 pb-4">
-              <div>
-                <h4 className="text-base font-bold text-white">{item.label}</h4>
-                <p className="text-sm text-zinc-300 mt-1">{item.recommendationReason}</p>
-              </div>
-              <div className="flex items-center gap-3 text-sm font-mono bg-zinc-950 px-4 py-2 rounded-xl border border-zinc-800">
-                <span className="text-zinc-400">{formatMoney(item.currentMonthlyCost)}/mo</span>
-                <ArrowRight className="w-4 h-4 text-emerald-400" />
-                <span className="text-emerald-400 font-bold">
-                  {formatMoney(item.meterlineMonthlyCost)}/mo
-                </span>
-              </div>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="text-zinc-400 border-b border-zinc-800">
-                    <th className="pb-2 font-medium">Top Eligible Option</th>
-                    <th className="pb-2 font-medium">Provider</th>
-                    <th className="pb-2 font-medium">Task Quality</th>
-                    <th className="pb-2 font-medium">Base Monthly Cost</th>
-                    <th className="pb-2 font-medium">Engineering Trade-Off</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-800/60">
-                  {item.topThreeOptions.map((opt, i) => (
-                    <tr key={opt.model.id} className="text-zinc-200">
-                      <td className="py-2.5 font-semibold flex items-center gap-2">
-                        {opt.model.name}
-                        {i === 0 && (
-                          <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
-                            Recommended
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-2.5 uppercase font-mono text-zinc-400">
-                        {opt.model.provider}
-                      </td>
-                      <td className="py-2.5">Tier {opt.qualityTier}/3</td>
-                      <td className="py-2.5 font-mono">{formatMoney(opt.projectedMonthlyCost)}/mo</td>
-                      <td className="py-2.5 text-zinc-300">{opt.tradeOff}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            {showMathDetails && (
+              <ol>
+                <li>
+                  <strong>Model right-sizing:</strong> Selects the lowest-cost catalog model that
+                  meets the task quality tier.
+                </li>
+                <li>
+                  <strong>Prompt caching:</strong> Applies published cache-read pricing to repeated
+                  input prefixes.
+                </li>
+                <li>
+                  <strong>Batch pricing:</strong> Applies the provider&apos;s 24-hour batch discount
+                  to eligible traffic after caching.
+                </li>
+                <li>
+                  <strong>Smart routing:</strong> Routes a portion of easy queries to a cheaper
+                  model when the quality bar allows.
+                </li>
+                <li>
+                  <strong>Committed capacity:</strong> Applies the modeled Meterline capacity
+                  discount to optimized spend.
+                </li>
+              </ol>
+            )}
           </div>
-        ))}
-      </div>
+        </section>
 
-      {/* 5. EMAIL REPORT CAPTURE */}
-      {!isPublicView && (
-        <div
-          id="save-report-section"
-          className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6 md:p-8 space-y-4"
-        >
-          <div className="flex items-start gap-3">
-            <Mail className="w-6 h-6 text-emerald-400 shrink-0 mt-0.5" />
+        <section className="audit-workloads" aria-labelledby="audit-workloads-heading">
+          <h2 id="audit-workloads-heading">Cut by workload</h2>
+          <div className="audit-workload-list">
+            {report.lineResults.map((item, index) => {
+              const line = lines.find((workload) => workload.id === item.lineId);
+              const currentModel = MODEL_CATALOG.find((model) => model.id === line?.modelId);
+              return (
+                <article className="audit-workload-card" key={item.lineId}>
+                  <div className="audit-workload-heading">
+                    <div className="audit-workload-description">
+                      <p className="workload-kicker">Workload {String(index + 1).padStart(2, '0')}</p>
+                      <h3>{item.label}</h3>
+                      <p className="recommendation-reason">{item.recommendationReason}</p>
+                    </div>
+                    <div className="workload-cost">
+                      <span>{currentModel?.name ?? 'Current model'}</span>
+                      <s>{formatMoney(item.currentMonthlyCost)}</s>
+                      <ArrowRight aria-hidden="true" />
+                      <strong>{formatMoney(item.meterlineMonthlyCost)}</strong>
+                    </div>
+                  </div>
+
+                  <div className="audit-table-wrap">
+                    <table className="audit-table">
+                      <thead>
+                        <tr>
+                          <th>Option</th>
+                          <th>Provider</th>
+                          <th>Quality</th>
+                          <th>Base cost</th>
+                          <th>Trade-off</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {item.topThreeOptions.map((option, optionIndex) => (
+                          <tr key={option.model.id}>
+                            <td>
+                              <strong>{option.model.name}</strong>
+                              {optionIndex === 0 && <span className="pick-tag">Pick</span>}
+                            </td>
+                            <td>{option.model.provider}</td>
+                            <td>Tier {option.qualityTier}/3</td>
+                            <td>{formatMoney(option.projectedMonthlyCost)}/mo</td>
+                            <td>{option.tradeOff}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {isHighSavings && (
+          <aside className="architecture-cta">
             <div>
-              <h3 className="text-lg font-bold text-white">
-                Email Yourself This Audit & Unlock Your Shareable Link
-              </h3>
-              <p className="text-sm text-zinc-300">
-                Get a permanent link with a live Open Graph preview card. Your email and company name are automatically stripped from the public URL.
+              <h2>Capture {formatMoney(report.totalAnnualSavings)}/yr without rewriting your app.</h2>
+              <p>
+                Meterline&apos;s drop-in OpenAI-compatible gateway handles model routing and prefix
+                caching, plus a flat 20% committed-use discount across providers.
               </p>
             </div>
-          </div>
+            <a href="#save-report-section">
+              <PhoneCall aria-hidden="true" /> Book an architecture call
+            </a>
+          </aside>
+        )}
 
-          {savingStatus === 'saved' ? (
-            <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/30 p-4 space-y-2">
-              <p className="text-sm font-semibold text-emerald-300 flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4" /> Report sent to {email}!
+        {isAlreadyEfficient && (
+          <aside className="architecture-cta">
+            <div>
+              <h2>Your stack is already lean ({formatMoney(report.totalMonthlySavings)}/mo delta).</h2>
+              <p>
+                We won&apos;t invent fake savings. Get an alert when a provider cuts prices for your
+                models.
               </p>
-              {shareUrl && (
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <code className="text-xs bg-zinc-950 px-3 py-1.5 rounded border border-zinc-800 text-zinc-300">
-                    {shareUrl}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={handleGenerateShareLink}
-                    className="text-xs px-3 py-1.5 rounded bg-emerald-500 text-zinc-950 font-semibold"
-                  >
-                    {copied ? 'Copied!' : 'Copy Public URL'}
-                  </button>
-                </div>
-              )}
             </div>
-          ) : (
-            <form onSubmit={handleSaveAndEmailReport} className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-              <div>
-                <label htmlFor="lead-email" className="block text-xs font-medium text-zinc-300 mb-1">
-                  Work Email *
-                </label>
+            {alertSaved ? (
+              <span className="success-message"><Check aria-hidden="true" /> Price alert saved</span>
+            ) : (
+              <form className="price-alert-form" onSubmit={handlePriceDropSignup}>
+                <label className="sr-only" htmlFor="price-drop-email">Email for price alerts</label>
                 <input
-                  id="lead-email"
+                  id="price-drop-email"
                   type="email"
                   required
-                  placeholder="alex@company.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-zinc-950 border border-zinc-700 text-sm text-white focus:outline-none focus:border-emerald-500"
+                  placeholder="you@company.com"
+                  value={alertEmail}
+                  onChange={(event) => setAlertEmail(event.target.value)}
                 />
-              </div>
-
-              <div>
-                <label htmlFor="lead-company" className="block text-xs font-medium text-zinc-300 mb-1">
-                  Company Name (Optional — hidden on public URL)
-                </label>
-                <input
-                  id="lead-company"
-                  type="text"
-                  placeholder="Acme AI"
-                  value={companyName}
-                  onChange={(e) => setCompanyName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-zinc-950 border border-zinc-700 text-sm text-white focus:outline-none focus:border-emerald-500"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="lead-role" className="block text-xs font-medium text-zinc-300 mb-1">
-                  Role (Optional)
-                </label>
-                <input
-                  id="lead-role"
-                  type="text"
-                  placeholder="Staff ML Engineer / Founder"
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-zinc-950 border border-zinc-700 text-sm text-white focus:outline-none focus:border-emerald-500"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="lead-spend-band" className="block text-xs font-medium text-zinc-300 mb-1">
-                  Current Monthly LLM Spend Band (Optional)
-                </label>
-                <select
-                  id="lead-spend-band"
-                  value={monthlySpendBand}
-                  onChange={(e) => setMonthlySpendBand(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-zinc-950 border border-zinc-700 text-sm text-white focus:outline-none focus:border-emerald-500"
-                >
-                  <option value="Under $1k/mo">Under $1k/mo</option>
-                  <option value="$1k - $10k/mo">$1k – $10k/mo</option>
-                  <option value="$10k - $50k/mo">$10k – $50k/mo</option>
-                  <option value="$50k+/mo">$50k+/mo</option>
-                </select>
-              </div>
-
-              {errorMsg && (
-                <p role="alert" className="md:col-span-2 text-xs text-red-400">
-                  {errorMsg}
-                </p>
-              )}
-
-              <div className="md:col-span-2 flex justify-end">
-                <button
-                  type="submit"
-                  disabled={savingStatus === 'saving'}
-                  className="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-zinc-950 font-bold text-sm transition"
-                >
-                  {savingStatus === 'saving' ? 'Saving & Sending...' : 'Email Report & Get Share Link'}
+                <button type="submit" disabled={alertSaving}>
+                  <Bell aria-hidden="true" />
+                  {alertSaving ? 'Saving…' : 'Alert me'}
                 </button>
+              </form>
+            )}
+          </aside>
+        )}
+
+        {!isPublicView && (
+          <section className="clip-report" id="save-report-section">
+            <div className="clip-report-heading">
+              <div>
+                <h2>Clip your report</h2>
+                <p>
+                  Get a permanent share link with a preview card. Your email and company details
+                  stay private.
+                </p>
               </div>
-            </form>
-          )}
-        </div>
-      )}
+              {onEdit && (
+                <button type="button" className="text-action" onClick={onEdit}>
+                  Edit workloads
+                </button>
+              )}
+            </div>
+
+            {savingStatus === 'saved' ? (
+              <div className="report-saved">
+                <p><ShieldCheck aria-hidden="true" /> Report saved for {email}.</p>
+                {shareUrl && (
+                  <div className="share-link">
+                    <code>{shareUrl}</code>
+                    <button type="button" onClick={handleGenerateShareLink}>
+                      {copied ? 'Copied' : 'Copy link'}
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <form onSubmit={handleSaveAndEmailReport} className="clip-report-form">
+                <div>
+                  <label htmlFor="lead-email">Work email *</label>
+                  <input
+                    id="lead-email"
+                    type="email"
+                    required
+                    placeholder="alex@company.com"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="lead-company">Company (optional)</label>
+                  <input
+                    id="lead-company"
+                    type="text"
+                    placeholder="Acme AI"
+                    value={companyName}
+                    onChange={(event) => setCompanyName(event.target.value)}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="lead-role">Role (optional)</label>
+                  <input
+                    id="lead-role"
+                    type="text"
+                    placeholder="Staff ML engineer"
+                    value={role}
+                    onChange={(event) => setRole(event.target.value)}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="lead-spend-band">Monthly spend</label>
+                  <select
+                    id="lead-spend-band"
+                    value={monthlySpendBand}
+                    onChange={(event) => setMonthlySpendBand(event.target.value)}
+                  >
+                    <option value="Under $1k/mo">Under $1k/mo</option>
+                    <option value="$1k - $10k/mo">$1k – $10k/mo</option>
+                    <option value="$10k - $50k/mo">$10k – $50k/mo</option>
+                    <option value="$50k+/mo">$50k+/mo</option>
+                  </select>
+                </div>
+                {errorMsg && <p className="form-error" role="alert">{errorMsg}</p>}
+                <button type="submit" className="button-dark" disabled={savingStatus === 'saving'}>
+                  <Mail aria-hidden="true" />
+                  {savingStatus === 'saving' ? 'Saving report…' : 'Email report & get share link'}
+                </button>
+              </form>
+            )}
+          </section>
+        )}
+      </div>
+      <p className="audit-footnote">
+        {savingsPct}% estimated reduction · Published provider rates · Deterministic cost math
+      </p>
     </section>
   );
 }
