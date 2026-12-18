@@ -478,11 +478,11 @@ button:disabled {
   font: 12px var(--font-jetbrains-mono), monospace;
 }
 
-.workload-fields input:focus,
-.workload-fields select:focus,
-.workload-name:focus {
-  outline: 1px solid var(--signal);
-  outline-offset: 1px;
+.workload-fields input:focus-visible,
+.workload-fields select:focus-visible,
+.workload-name:focus-visible {
+  outline: 1px solid var(--ink-soft);
+  outline-offset: 2px;
 }
 
 .workload-fields .range-label {
