@@ -1442,4 +1442,19 @@ button:disabled {
   .workload-fields select {
     font-size: 11px;
   }
+
+  .estimate-bar-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr);
+  }
+
+  .estimate-cost,
+  .estimate-year {
+    min-width: 0;
+  }
+
+  .estimate-cost s,
+  .estimate-cost strong,
+  .estimate-year strong {
+    font-size: 15px;
+  }
 }
