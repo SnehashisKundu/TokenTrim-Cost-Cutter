@@ -103,7 +103,7 @@ button:disabled {
   border: 0;
   background: transparent;
   color: inherit;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 900;
   letter-spacing: -0.035em;
 }
@@ -126,7 +126,7 @@ button:disabled {
   background: transparent;
   color: inherit;
   font-family: var(--font-jetbrains-mono), monospace;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -164,7 +164,7 @@ button:disabled {
 .field-label,
 .workload-fields label {
   font-family: var(--font-jetbrains-mono), monospace;
-  font-size: 7px;
+  font-size: 9px;
   font-weight: 500;
   letter-spacing: 0.12em;
   line-height: 1.5;
@@ -177,7 +177,7 @@ button:disabled {
 
 .entry-hero h1 {
   margin: 0;
-  font-size: clamp(42px, 9.2vw, 68px);
+  font-size: clamp(48px, 10vw, 78px);
   font-weight: 900;
   letter-spacing: -0.065em;
   line-height: 0.98;
@@ -193,7 +193,7 @@ button:disabled {
 .entry-hero > p:last-child {
   max-width: 380px;
   margin: 13px 0 0;
-  font-size: 11px;
+  font-size: 15px;
   line-height: 1.5;
 }
 
@@ -233,7 +233,7 @@ button:disabled {
 
 .char-count {
   color: var(--ink-soft);
-  font: 8px var(--font-jetbrains-mono), monospace;
+  font: 11px var(--font-jetbrains-mono), monospace;
 }
 
 .intake-form {
@@ -243,14 +243,15 @@ button:disabled {
 
 .intake-textarea {
   width: 100%;
-  min-height: 31px;
-  padding: 7px 8px;
+  min-height: 112px;
+  padding: 10px 12px;
   resize: vertical;
   border: 1px solid var(--line);
   border-radius: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 9px var(--font-jetbrains-mono), monospace;
+  font: 16px var(--font-jetbrains-mono), monospace;
+  line-height: 1.45;
 }
 
 .intake-textarea::placeholder {
@@ -267,7 +268,7 @@ button:disabled {
 
 .intake-footer p {
   margin: 0;
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .button-dark,
@@ -277,11 +278,11 @@ button:disabled {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 28px;
+  min-height: 34px;
   padding: 0 14px;
   border: 1px solid var(--ink);
   border-radius: 0;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 750;
   white-space: nowrap;
 }
@@ -309,7 +310,6 @@ button:disabled {
 }
 
 .button-outline {
-  min-height: 28px;
   background: transparent;
   color: var(--ink);
 }
@@ -325,7 +325,7 @@ button:disabled {
   margin-top: 10px;
   padding: 9px;
   border: 1px solid var(--line);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .intake-notice svg {
@@ -353,13 +353,13 @@ button:disabled {
 
 .workload-section-heading h2 {
   margin: 0;
-  font-size: 22px;
+  font-size: 28px;
   font-weight: 900;
   letter-spacing: -0.06em;
 }
 
 .workload-section-heading h2 span {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 500;
   letter-spacing: 0;
 }
@@ -384,7 +384,7 @@ button:disabled {
 
 .workload-index {
   flex: none;
-  font-size: 27px;
+  font-size: 32px;
   font-weight: 900;
   letter-spacing: -0.06em;
   line-height: 1;
@@ -399,7 +399,7 @@ button:disabled {
   border-radius: 0;
   background: transparent;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.04em;
 }
@@ -421,7 +421,7 @@ button:disabled {
 .workload-fields {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px 9px;
+  gap: 11px 9px;
   align-items: start;
 }
 
@@ -437,7 +437,6 @@ button:disabled {
   display: block;
   margin-bottom: 3px;
   color: var(--ink);
-  font-size: 6px;
   letter-spacing: 0.1em;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -452,13 +451,13 @@ button:disabled {
   display: block;
   width: 100%;
   min-width: 0;
-  height: 24px;
-  padding: 3px 6px;
+  height: 31px;
+  padding: 5px 7px;
   border: 1px solid #858585 !important;
   border-radius: 0;
   background: var(--paper) !important;
   color: var(--ink) !important;
-  font: 8px var(--font-jetbrains-mono), monospace;
+  font: 12px var(--font-jetbrains-mono), monospace;
 }
 
 .workload-fields input:focus,
@@ -487,7 +486,7 @@ button:disabled {
 .range-label > span {
   flex: none;
   white-space: nowrap;
-  font: 7px var(--font-jetbrains-mono), monospace;
+  font: 11px var(--font-jetbrains-mono), monospace;
 }
 
 .inferred-tag {
@@ -510,7 +509,7 @@ button:disabled {
   margin-top: 18px;
   padding: 11px;
   border: 1px dashed var(--signal);
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -557,12 +556,11 @@ button:disabled {
   display: block;
   margin-bottom: 5px;
   color: #dddddd;
-  font-size: 6px;
 }
 
 .estimate-cost s {
   color: #ffffff;
-  font: 19px var(--font-jetbrains-mono), monospace;
+  font: 22px var(--font-jetbrains-mono), monospace;
   text-decoration-color: var(--signal);
   text-decoration-thickness: 2px;
 }
@@ -573,7 +571,7 @@ button:disabled {
 
 .estimate-cost strong {
   color: var(--signal);
-  font: 700 19px var(--font-jetbrains-mono), monospace;
+  font: 700 22px var(--font-jetbrains-mono), monospace;
 }
 
 .estimate-cost small {
@@ -582,7 +580,7 @@ button:disabled {
 }
 
 .estimate-year strong {
-  font: 20px var(--font-jetbrains-mono), monospace;
+  font: 23px var(--font-jetbrains-mono), monospace;
 }
 
 .button-signal {
@@ -590,7 +588,7 @@ button:disabled {
   border-color: var(--signal);
   background: var(--signal);
   color: #080808;
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .button-signal:hover {
@@ -629,7 +627,6 @@ button:disabled {
 .audit-eyebrow {
   margin: 0;
   color: inherit;
-  font-size: 6px;
 }
 
 .audit-eyebrow span {
@@ -652,7 +649,7 @@ button:disabled {
 .current-spend small,
 .optimized-spend small {
   margin-left: 4px;
-  font-size: 0.2em;
+  font-size: 0.24em;
   font-weight: 500;
   letter-spacing: -0.03em;
 }
@@ -704,7 +701,7 @@ button:disabled {
 
 .audit-content h2 {
   margin: 0;
-  font-size: 24px;
+  font-size: 30px;
   font-weight: 900;
   letter-spacing: -0.06em;
   line-height: 1.05;
@@ -721,7 +718,7 @@ button:disabled {
 .clip-report-heading p {
   max-width: 390px;
   margin: 5px 0 0;
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
@@ -734,7 +731,7 @@ button:disabled {
   border: 0;
   background: transparent;
   color: var(--ink);
-  font: 700 8px var(--font-jetbrains-mono), monospace;
+  font: 700 11px var(--font-jetbrains-mono), monospace;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -755,13 +752,12 @@ button:disabled {
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 4px;
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .lever-label strong {
   flex: none;
   font-family: var(--font-jetbrains-mono), monospace;
-  font-size: 8px;
 }
 
 .lever-track {
@@ -793,7 +789,7 @@ button:disabled {
   border: 0;
   background: none;
   color: var(--ink-soft);
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .math-details svg {
@@ -835,12 +831,11 @@ button:disabled {
 
 .workload-kicker {
   margin: 0 0 2px;
-  font-size: 6px;
 }
 
 .audit-workload-description h3 {
   margin: 0;
-  font-size: 17px;
+  font-size: 23px;
   font-weight: 900;
   letter-spacing: -0.055em;
   line-height: 1.05;
@@ -848,7 +843,7 @@ button:disabled {
 
 .recommendation-reason {
   margin: 6px 0 0;
-  font-size: 8px;
+  font-size: 11px;
   line-height: 1.4;
 }
 
@@ -859,13 +854,12 @@ button:disabled {
   gap: 4px;
   flex-wrap: wrap;
   max-width: 245px;
-  font: 9px var(--font-jetbrains-mono), monospace;
+  font: 11px var(--font-jetbrains-mono), monospace;
   text-align: right;
 }
 
 .workload-cost > span {
   flex-basis: 100%;
-  font-size: 8px;
 }
 
 .workload-cost > s {
@@ -892,13 +886,13 @@ button:disabled {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .audit-table th {
   padding: 5px 5px 6px;
   border-bottom: 1px solid var(--track);
-  font: 6px var(--font-jetbrains-mono), monospace;
+  font: 8px var(--font-jetbrains-mono), monospace;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -930,7 +924,7 @@ button:disabled {
   padding: 2px 4px;
   background: var(--signal);
   color: #080808;
-  font: 700 6px var(--font-jetbrains-mono), monospace;
+  font: 700 9px var(--font-jetbrains-mono), monospace;
   text-transform: uppercase;
 }
 
@@ -947,7 +941,7 @@ button:disabled {
 
 .architecture-cta h2 {
   max-width: 380px;
-  font-size: 21px;
+  font-size: 28px;
   line-height: 1;
 }
 
@@ -955,7 +949,7 @@ button:disabled {
   max-width: 390px;
   margin: 6px 0 0;
   color: #dddddd;
-  font-size: 8px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
@@ -970,7 +964,7 @@ button:disabled {
   border: 0;
   background: var(--signal);
   color: #080808;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 800;
   text-decoration: none;
 }
@@ -1023,7 +1017,7 @@ button:disabled {
 }
 
 .clip-report-heading h2 {
-  font-size: 21px;
+  font-size: 28px;
 }
 
 .clip-report-form {
@@ -1040,7 +1034,7 @@ button:disabled {
 .clip-report-form label {
   display: block;
   margin-bottom: 4px;
-  font: 6px var(--font-jetbrains-mono), monospace;
+  font: 9px var(--font-jetbrains-mono), monospace;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -1049,13 +1043,13 @@ button:disabled {
 .clip-report-form select {
   width: 100%;
   min-width: 0;
-  height: 24px;
+  height: 30px;
   padding: 4px 6px;
   border: 1px solid #858585;
   border-radius: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 7px var(--font-jetbrains-mono), monospace;
+  font: 11px var(--font-jetbrains-mono), monospace;
 }
 
 .clip-report-form > button {
@@ -1081,7 +1075,7 @@ button:disabled {
   align-items: center;
   gap: 6px;
   margin: 0 0 6px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -1107,7 +1101,7 @@ button:disabled {
   border: 0;
   background: var(--signal);
   color: #080808;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -1115,7 +1109,7 @@ button:disabled {
   width: min(600px, calc(100% - 32px));
   margin: 11px auto 24px;
   color: var(--ink-soft);
-  font: 6px var(--font-jetbrains-mono), monospace;
+  font: 9px var(--font-jetbrains-mono), monospace;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -1149,11 +1143,11 @@ button:disabled {
 
 @media (max-width: 620px) {
   .entry-hero h1 {
-    font-size: clamp(39px, 11vw, 58px);
+    font-size: clamp(44px, 12vw, 68px);
   }
 
   .estimate-bar-inner {
-    grid-template-columns: 1fr 0.75fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr);
     gap: 10px;
     min-height: 74px;
   }
@@ -1168,6 +1162,16 @@ button:disabled {
   .estimate-cost strong,
   .estimate-year strong {
     font-size: 15px;
+  }
+
+  .estimate-cost,
+  .estimate-year {
+    min-width: 0;
+  }
+
+  .workload-fields input:not([type="range"]),
+  .workload-fields select {
+    font-size: 11px;
   }
 
   .audit-workload-heading {
@@ -1222,14 +1226,6 @@ button:disabled {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .workload-index {
-    font-size: 23px;
-  }
-
-  .workload-name {
-    font-size: 11px;
-  }
-
   .audit-section-heading {
     align-items: flex-start;
     flex-direction: column;
@@ -1262,199 +1258,19 @@ button:disabled {
   }
 }
 
-.site-brand {
-  font-size: 16px;
-}
-
-.reset-example,
-.theme-toggle {
-  font-size: 11px;
-}
-
-.entry-hero .eyebrow,
-.audit-eyebrow,
-.estimate-label,
-.workload-kicker,
-.field-label,
-.workload-fields label,
-.clip-report-form label {
-  font-size: 9px;
-}
-
-.audit-table th {
-  font-size: 8px;
-}
-
-.entry-hero h1 {
-  font-size: clamp(48px, 10vw, 78px);
-}
-
-.entry-hero > p:last-child {
-  font-size: 15px;
-}
-
-.intake-textarea {
-  min-height: 112px;
-  padding: 10px 12px;
-  font-size: 16px;
-  line-height: 1.45;
-}
-
-.char-count,
-.intake-footer p,
-.range-label > span {
-  font-size: 11px;
-}
-
-.button-dark,
-.button-outline {
-  min-height: 34px;
-  font-size: 12px;
-}
-
-.workload-section-heading h2 {
-  font-size: 28px;
-}
-
-.workload-section-heading h2 span {
-  font-size: 14px;
-}
-
-.workload-name {
-  font-size: 17px;
-}
-
-.workload-index {
-  font-size: 32px;
-}
-
-.workload-fields input:not([type="range"]),
-.workload-fields select {
-  height: 31px;
-  padding: 5px 7px;
-  font-size: 12px;
-}
-
-.workload-fields label {
-  font-size: 9px;
-}
-
-.workload-fields {
-  row-gap: 11px;
-}
-
-.review-confirmation,
-.intake-notice {
-  font-size: 13px;
-}
-
-.estimate-label {
-  font-size: 9px;
-}
-
-.estimate-cost s,
-.estimate-cost strong {
-  font-size: 22px;
-}
-
-.estimate-year strong {
-  font-size: 23px;
-}
-
-.button-signal,
-.text-action,
-.lever-label,
-.lever-label strong,
-.math-details > button,
-.recommendation-reason,
-.workload-cost,
-.audit-table,
-.architecture-cta > a,
-.price-alert-form button,
-.form-error {
-  font-size: 11px;
-}
-
-.audit-eyebrow {
-  font-size: 9px;
-}
-
-.audit-content h2 {
-  font-size: 30px;
-}
-
-.audit-section-heading p,
-.clip-report-heading p,
-.architecture-cta p {
-  font-size: 13px;
-}
-
-.audit-workload-description h3 {
-  font-size: 23px;
-}
-
-.architecture-cta h2 {
-  font-size: 28px;
-}
-
-.workload-cost > span {
-  font-size: 11px;
-}
-
-.audit-table .pick-tag {
-  font-size: 9px;
-}
-
-.clip-report-heading h2 {
-  font-size: 28px;
-}
-
-.clip-report-form label {
-  font-size: 9px;
-}
-
-.clip-report-form input,
-.clip-report-form select {
-  height: 30px;
-  font-size: 11px;
-}
-
-.report-saved > p,
-.share-link button {
-  font-size: 11px;
-}
-
-.audit-footnote {
-  font-size: 9px;
-}
-
-.current-spend small,
-.optimized-spend small {
-  font-size: 0.24em;
-}
-
-@media (max-width: 620px) {
-  .entry-hero h1 {
-    font-size: clamp(44px, 12vw, 68px);
+@media (min-width: 1000px) {
+  .tokentrim-app[data-view="input"] .site-header-inner,
+  .tokentrim-app[data-view="input"] .estimate-bar-inner,
+  .tokentrim-app[data-view="results"] .site-header-inner,
+  .audit-hero-inner,
+  .audit-content,
+  .audit-footnote,
+  .public-report-content,
+  .public-report-page .site-header-inner {
+    width: min(960px, calc(100% - 48px));
   }
 
-  .workload-fields input:not([type="range"]),
-  .workload-fields select {
-    font-size: 11px;
-  }
-
-  .estimate-bar-inner {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr);
-  }
-
-  .estimate-cost,
-  .estimate-year {
-    min-width: 0;
-  }
-
-  .estimate-cost s,
-  .estimate-cost strong,
-  .estimate-year strong {
-    font-size: 15px;
+  .entry-page {
+    width: min(960px, calc(100% - 48px));
   }
 }

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { MODEL_CATALOG } from '@/data/models';
 import { TotalCostReport, WorkloadLine } from '@/types/workload';
+import { BookCallButton } from './BookCallButton';
 import {
   ArrowRight,
   Bell,
@@ -12,7 +13,6 @@ import {
   Copy,
   Info,
   Mail,
-  PhoneCall,
   ShieldCheck,
 } from 'lucide-react';
 
@@ -332,9 +332,7 @@ export default function ResultsDashboard({
                 caching, plus a flat 20% committed-use discount across providers.
               </p>
             </div>
-            <a href="#save-report-section">
-              <PhoneCall aria-hidden="true" /> Book an architecture call
-            </a>
+            <BookCallButton annualSavings={`${formatMoney(report.totalAnnualSavings)}/yr`} />
           </aside>
         )}
 
