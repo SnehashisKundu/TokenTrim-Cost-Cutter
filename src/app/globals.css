@@ -10,6 +10,7 @@
   --signal: #ff4b00;
   --line: #999999;
   --track: #e8e7e4;
+  --lever-primary: #090909;
   --background: var(--paper);
   --foreground: var(--ink);
 }
@@ -23,6 +24,7 @@
   --signal: #ff5b1f;
   --line: #716b62;
   --track: #39342e;
+  --lever-primary: #a6a85b;
   --background: var(--paper);
   --foreground: var(--ink);
 }
@@ -792,7 +794,7 @@ button:disabled {
 }
 
 .lever-fill-primary {
-  background: #090909;
+  background: var(--lever-primary);
 }
 
 .math-details {
