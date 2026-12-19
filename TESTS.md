@@ -32,4 +32,4 @@ Recommended manual checks when integrations are configured:
 
 ## CI status
 
-No `.github/workflows` directory is present in this checkout, so this repository state cannot establish that GitHub Actions is green on the latest commit. Run the checks above locally and verify the hosting/repository CI directly before answering a CI-status question.
+`.github/workflows/ci.yml` runs tests, lint, TypeScript checking, and a production build on pushes and pull requests targeting `main`. A local pass does not establish that the hosted workflow is green; verify the latest commit in GitHub Actions after pushing.

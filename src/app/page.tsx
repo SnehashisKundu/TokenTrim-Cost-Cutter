@@ -123,7 +123,6 @@ export default function HomePage() {
 
   useEffect(() => {
     const heading = heroHeadingRef.current;
-    setIsHeroCutScrolling(false);
     if (!heading || view !== 'input') return;
 
     let scrollEndTimer: ReturnType<typeof setTimeout> | undefined;
@@ -187,6 +186,11 @@ export default function HomePage() {
   const formatMoney = (value: number) =>
     value >= 100 ? `$${Math.round(value).toLocaleString('en-US')}` : `$${value.toFixed(2)}`;
 
+  function showInput() {
+    setIsHeroCutScrolling(false);
+    setView('input');
+  }
+
   function showResults() {
     if (!report) {
       setIntakeNotice({
@@ -197,6 +201,7 @@ export default function HomePage() {
     }
 
     setNeedsReviewConfirm(false);
+    setIsHeroCutScrolling(false);
     setView('results');
   }
 
@@ -284,7 +289,7 @@ export default function HomePage() {
     setLines(DEFAULT_LINES);
     setNeedsReviewConfirm(false);
     setIntakeNotice(null);
-    setView('input');
+    showInput();
   }
 
   function toggleTheme() {
@@ -311,7 +316,7 @@ export default function HomePage() {
           <button
             type="button"
             className="site-brand"
-            onClick={() => setView('input')}
+            onClick={showInput}
             aria-label="Edit workloads"
           >
             <Scissors aria-hidden="true" />
@@ -753,7 +758,7 @@ export default function HomePage() {
         <ResultsDashboard
           report={report}
           lines={lines}
-          onEdit={() => setView('input')}
+          onEdit={showInput}
         />
       )}
     </main>

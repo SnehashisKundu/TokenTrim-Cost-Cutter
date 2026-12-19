@@ -47,10 +47,13 @@ Set local values in `.env.local` and deployment values in the hosting provider's
 ## Checks
 
 ```bash
-npm run lint
 npm test
+npm run lint
+npx tsc --noEmit
 npm run build
 ```
+
+These checks also run in GitHub Actions for pushes and pull requests targeting `main`.
 
 ## Production performance checks
 
