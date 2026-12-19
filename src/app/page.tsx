@@ -16,6 +16,7 @@ import {
   Trash2,
   AlertCircle,
   Calculator,
+  Check,
   RotateCcw,
   Scissors,
 } from 'lucide-react';
@@ -300,14 +301,33 @@ export default function HomePage() {
         {/* HERO */}
         <section className="entry-hero">
           <p className="eyebrow">
-            Free AI cost cutter · no login
+            Free LLM cost audit
           </p>
           <h1>
-            Cut the <span>LLM</span> bill.
+            Cut the{' '}
+            <span className="hero-cutout">
+              LLM
+              <Scissors className="hero-cutout-mark" aria-hidden="true" />
+            </span>{' '}
+            bill.
           </h1>
           <p>
-            Tell us what you run. We show which model, cache, batch and route to swap in, with the exact dollars each cut saves, from published provider rates.
+            Describe your workload. See model, caching, batching and routing changes with projected savings.
           </p>
+          <ul className="hero-proof" aria-label="Audit details">
+            <li>
+              <Check aria-hidden="true" />
+              <span>Provider-published rates</span>
+            </li>
+            <li>
+              <Check aria-hidden="true" />
+              <span>Deterministic cost math</span>
+            </li>
+            <li>
+              <Check aria-hidden="true" />
+              <span>No login</span>
+            </li>
+          </ul>
         </section>
 
         <div className="cut-divider" aria-hidden="true">
@@ -339,7 +359,7 @@ export default function HomePage() {
             />
             <div className="intake-footer">
               <p>
-                AI only fills the fields. The cost math is deterministic.
+                AI drafts the workload fields for your review.
               </p>
               <button
                 type="submit"
