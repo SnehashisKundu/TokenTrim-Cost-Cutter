@@ -67,19 +67,21 @@ The shared Lighthouse screenshot from `2026-12-18` showed FCP/LCP of `0.9 s`, Sp
 
 ## Product walkthrough
 
-Screenshots are numbered in the order of the user journey. The original image assets are in [`public/ss`](public/ss).
+Screenshots are grouped by workflow and theme. The image assets are in [`public/ss`](public/ss).
 
-### 01–02 · Configure a workload
+### 01–02 · Configure workloads
 
-| **01 · Workload setup** | **02 · Savings estimate** |
+| **01 · Day theme** | **02 · Night theme** |
 | --- | --- |
-| <img src="public/ss/01-workload-setup.png" alt="Workload setup with add-workload control" width="420"> | <img src="public/ss/02-savings-estimate.png" alt="Estimated workload savings" width="420"> |
+| <img src="public/ss/01-workload-setup-day.png" alt="Workload setup in day theme" width="420"> | <img src="public/ss/02-workload-setup-night.png" alt="Workload setup in night theme" width="420"> |
 
-### 03–05 · Explore the results dashboard
+### 03–04 · Review the results dashboard
 
-| **03 · Dashboard** | **04 · Day theme** | **05 · Mobile view** |
-| --- | --- | --- |
-| <img src="public/ss/03-results-dashboard.png" alt="Results dashboard" width="340"> | <img src="public/ss/04-results-dashboard-day.png" alt="Results dashboard in day theme" width="230"> | <img src="public/ss/05-results-dashboard-mobile.png" alt="Results dashboard on a phone" width="140"> |
+The dashboard compares current and optimized monthly spend, ranks the savings levers, and shows recommendations by workload.
+
+| **03 · Night theme** | **04 · Day theme** |
+| --- | --- |
+| <img src="public/ss/03-results-dashboard.png" alt="Results dashboard in night theme" width="340"> | <img src="public/ss/04-results-dashboard-day.png" alt="Results dashboard in day theme" width="340"> |
 
 ### 06–08 · Review the cost report
 
