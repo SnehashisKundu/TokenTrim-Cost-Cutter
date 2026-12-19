@@ -8,7 +8,7 @@ Add a note only after a real conversation, with permission to retain the notes. 
 
 ## Recorded conversation
 
-### Conversation — date not recorded
+### Conversation — 19-12-2026
 
 - **Participant segment/role:** Individual developing a web product; exact role not provided.
 - **Consent to retain anonymized notes:** Yes.
