@@ -102,3 +102,10 @@ The dashboard compares current and optimized monthly spend, ranks the savings le
 | **13 · Report email** | **14 · Email audit** |
 | --- | --- |
 | <img src="public/ss/13-report-email.png" alt="Report email delivery" width="420"> | <img src="public/ss/14-report-email-audit.png" alt="Email audit" width="420"> |
+
+## Project documentation
+
+- [Architecture](ARCHITECTURE.md) · [Development log](DEVLOG.md) · [Build log](BUILD_LOG.md) · [Retrospective](RETRO.md)
+- [Tests](TESTS.md) · [Pricing sources](PRICING_SOURCES.md) · [Model tiers](MODEL_TIERS.md) · [AI prompts](PROMPTS.md)
+- [Go-to-market notes](GTM.md) · [Unit economics](UNIT_ECONOMICS.md) · [Customer conversations](CUSTOMER_CONVERSATIONS.md)
+- [Landing page copy](LANDING_COPY.md) · [Product metrics](METRICS.md)
