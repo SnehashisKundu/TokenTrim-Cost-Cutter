@@ -65,17 +65,38 @@ Then audit [http://localhost:3000](http://localhost:3000), or audit the deployed
 
 The shared Lighthouse screenshot from `2026-12-18` showed FCP/LCP of `0.9 s`, Speed Index `2.0 s`, CLS `0`, and TBT `1,200 ms`. The audit was marked as local development while a production URL was also supplied, so confirm the target and mode before treating those numbers as a production baseline.
 
-## Production smoke tests
+## Product walkthrough
 
-Screenshots from production smoke tests are in [`public/screenshots`](public/screenshots). See [`BUILD_LOG.md`](BUILD_LOG.md) for the test summary.
+Screenshots are numbered in the order of the user journey. The original image assets are in [`public/ss`](public/ss).
 
-| Workflow | Screenshot |
+### 01–02 · Configure a workload
+
+| **01 · Workload setup** | **02 · Savings estimate** |
 | --- | --- |
-| Workload intake | ![Workload intake](public/screenshots/workload.png) |
-| Workload submission | ![Workload submission](public/screenshots/wload.png) |
-| Cost calculation | ![Cost calculation](<public/screenshots/before calculating.png>) |
-| Results dashboard | ![Results dashboard](public/screenshots/dashboard.png) |
-| Savings graph | ![Savings graph](<public/screenshots/savings graph.png>) |
-| Email delivery | ![Email delivery](public/screenshots/email.png) |
-| Public report, page 1 | ![Public report, page 1](public/screenshots/report1p.png) |
-| Public report, page 2 | ![Public report, page 2](public/screenshots/report2p.png) |
+| <img src="public/ss/01-workload-setup.png" alt="Workload setup with add-workload control" width="420"> | <img src="public/ss/02-savings-estimate.png" alt="Estimated workload savings" width="420"> |
+
+### 03–05 · Explore the results dashboard
+
+| **03 · Dashboard** | **04 · Day theme** | **05 · Mobile view** |
+| --- | --- | --- |
+| <img src="public/ss/03-results-dashboard.png" alt="Results dashboard" width="340"> | <img src="public/ss/04-results-dashboard-day.png" alt="Results dashboard in day theme" width="230"> | <img src="public/ss/05-results-dashboard-mobile.png" alt="Results dashboard on a phone" width="140"> |
+
+### 06–08 · Review the cost report
+
+| **06 · Report** | **07 · Report detail** | **08 · Day theme** |
+| --- | --- | --- |
+| <img src="public/ss/06-cost-report.png" alt="Cost report" width="340"> | <img src="public/ss/07-cost-report-detail.png" alt="Detailed cost report" width="230"> | <img src="public/ss/08-cost-report-day.png" alt="Cost report in day theme" width="230"> |
+
+### 09–12 · Book an architecture call
+
+| **09 · Call workflow** | **10 · Call reference** | **11 · Booking confirmation** |
+| --- | --- | --- |
+| <img src="public/ss/09-architecture-call.png" alt="Architecture call workflow" width="340"> | <img src="public/ss/10-call-reference.png" alt="Architecture call reference" width="340"> | <img src="public/ss/11-booking-confirmation.png" alt="Call booking confirmation" width="340"> |
+
+**12 · [Open the discovery-call confirmation PDF](public/ss/12-discovery-call-confirmation.pdf)**
+
+### 13–14 · Email the report
+
+| **13 · Report email** | **14 · Email audit** |
+| --- | --- |
+| <img src="public/ss/13-report-email.png" alt="Report email delivery" width="420"> | <img src="public/ss/14-report-email-audit.png" alt="Email audit" width="420"> |
