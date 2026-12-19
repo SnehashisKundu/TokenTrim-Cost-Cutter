@@ -266,6 +266,51 @@ button:disabled {
   transform: rotate(0deg) scale(1.04);
 }
 
+.entry-hero h1.is-scroll-active .hero-cutout {
+  animation: hero-cut-lift 560ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.entry-hero h1.is-scroll-active .hero-cutout::before {
+  animation: hero-cut-paper 560ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.entry-hero h1.is-scroll-active .hero-cutout-mark {
+  animation: hero-scissor-snap 560ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes hero-cut-lift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  42% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes hero-cut-paper {
+  0%,
+  100% {
+    transform: rotate(-2deg) scale(1);
+  }
+
+  42% {
+    transform: rotate(0deg) scale(1.06);
+  }
+}
+
+@keyframes hero-scissor-snap {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) rotate(42deg);
+  }
+
+  42% {
+    transform: translate(-50%, -50%) rotate(24deg);
+  }
+}
+
 .entry-hero > p:last-of-type {
   max-width: 380px;
   margin: 13px 0 0;
@@ -1398,6 +1443,7 @@ button:disabled {
   *::before,
   *::after {
     scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
 }
