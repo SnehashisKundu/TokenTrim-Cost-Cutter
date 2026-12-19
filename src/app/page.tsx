@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { MODEL_CATALOG } from '@/data/models';
 import { generateCostReport } from '@/lib/costEngine';
 import {
@@ -102,6 +102,8 @@ export default function HomePage() {
   const [lines, setLines] = useState<WorkloadLine[]>(getInitialLines);
   const [theme, setTheme] = useState<'light' | 'dark'>(getInitialTheme);
   const [view, setView] = useState<'input' | 'results'>('input');
+  const [isHeroCutScrolling, setIsHeroCutScrolling] = useState(false);
+  const heroHeadingRef = useRef<HTMLHeadingElement>(null);
   const hydrated = useSyncExternalStore(
     subscribeToHydration,
     getClientHydrationSnapshot,
@@ -118,6 +120,27 @@ export default function HomePage() {
 
   // Review gate: user reviews AI-extracted fields before viewing cost report
   const [needsReviewConfirm, setNeedsReviewConfirm] = useState(false);
+
+  useEffect(() => {
+    const heading = heroHeadingRef.current;
+    if (!heading || view !== 'input') return;
+
+    let scrollEndTimer: ReturnType<typeof setTimeout> | undefined;
+    const handleScroll = () => {
+      const { top, bottom } = heading.getBoundingClientRect();
+      if (bottom <= 0 || top >= window.innerHeight) return;
+
+      setIsHeroCutScrolling(true);
+      clearTimeout(scrollEndTimer);
+      scrollEndTimer = setTimeout(() => setIsHeroCutScrolling(false), 240);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      clearTimeout(scrollEndTimer);
+    };
+  }, [view]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -303,7 +326,10 @@ export default function HomePage() {
           <p className="eyebrow">
             Free LLM cost audit
           </p>
-          <h1>
+          <h1
+            ref={heroHeadingRef}
+            className={isHeroCutScrolling ? 'is-scroll-active' : undefined}
+          >
             Cut the{' '}
             <span className="hero-cutout">
               LLM

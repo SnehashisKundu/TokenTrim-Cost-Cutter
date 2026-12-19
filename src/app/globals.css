@@ -100,7 +100,31 @@ button:disabled {
   border-bottom: 1px solid transparent;
 }
 
+.tokentrim-app[data-view="input"] .site-header {
+  isolation: isolate;
+  background: color-mix(in srgb, var(--paper) 72%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+}
+
+.tokentrim-app[data-view="input"] .site-header::after {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 22px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--paper) 72%, transparent),
+    transparent
+  );
+  content: "";
+  pointer-events: none;
+}
+
 .site-header-inner {
+  position: relative;
+  z-index: 1;
   width: min(600px, calc(100% - 32px));
   height: 42px;
   margin: 0 auto;
@@ -234,11 +258,11 @@ button:disabled {
   transform: translate(-50%, -50%) rotate(42deg);
 }
 
-.entry-hero h1:hover .hero-cutout {
+.entry-hero h1:is(:hover, .is-scroll-active) .hero-cutout {
   transform: translateY(-2px);
 }
 
-.entry-hero h1:hover .hero-cutout::before {
+.entry-hero h1:is(:hover, .is-scroll-active) .hero-cutout::before {
   transform: rotate(0deg) scale(1.04);
 }
 
@@ -678,13 +702,31 @@ button:disabled {
 }
 
 .tokentrim-app[data-view="results"] .site-header {
-  border-color: #222;
-  background: #090909;
-  color: #ffffff;
+  isolation: isolate;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--paper) 72%, transparent);
+  color: var(--ink);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+}
+
+.tokentrim-app[data-view="results"] .site-header::after {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 22px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--paper) 72%, transparent),
+    transparent
+  );
+  content: "";
+  pointer-events: none;
 }
 
 .tokentrim-app[data-view="results"] .theme-toggle {
-  color: #dddddd;
+  color: var(--ink-soft);
 }
 
 .audit-hero {
