@@ -123,42 +123,69 @@ export default function HomePage() {
 
   useEffect(() => {
     const heading = heroHeadingRef.current;
-    if (!heading || view !== 'input') return;
+    if (!hydrated || !heading || view !== 'input') return;
 
-    let scrollEndTimer: ReturnType<typeof setTimeout> | undefined;
+    let animationResetTimer: ReturnType<typeof setTimeout> | undefined;
     let previousScrollY = window.scrollY;
     let lastScrollDirection = 0;
-    let lastScrollAt = 0;
+    let candidateDirection = 0;
+    let candidateDistance = 0;
     let animationFrame: number | undefined;
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-      const direction = Math.sign(currentScrollY - previousScrollY);
+      const delta = currentScrollY - previousScrollY;
       previousScrollY = currentScrollY;
-      if (!direction) return;
+      if (!delta) return;
+
+      const direction = Math.sign(delta);
+      if (direction === lastScrollDirection) {
+        candidateDirection = 0;
+        candidateDistance = 0;
+        return;
+      }
+
+      if (direction !== candidateDirection) {
+        candidateDirection = direction;
+        candidateDistance = Math.abs(delta);
+      } else {
+        candidateDistance += Math.abs(delta);
+      }
+
+      if (candidateDistance < 4) return;
 
       const { top, bottom } = heading.getBoundingClientRect();
-      if (bottom <= 0 || top >= window.innerHeight) return;
-
-      const now = performance.now();
-      if (direction !== lastScrollDirection || now - lastScrollAt > 300) {
-        lastScrollDirection = direction;
-        setIsHeroCutScrolling(false);
-        if (animationFrame !== undefined) cancelAnimationFrame(animationFrame);
-        animationFrame = requestAnimationFrame(() => setIsHeroCutScrolling(true));
+      if (bottom <= 0 || top >= window.innerHeight) {
+        lastScrollDirection = 0;
+        candidateDirection = 0;
+        candidateDistance = 0;
+        return;
       }
-      lastScrollAt = now;
 
-      clearTimeout(scrollEndTimer);
-      scrollEndTimer = setTimeout(() => setIsHeroCutScrolling(false), 650);
+      lastScrollDirection = direction;
+      candidateDirection = 0;
+      candidateDistance = 0;
+      if (animationFrame !== undefined) cancelAnimationFrame(animationFrame);
+      clearTimeout(animationResetTimer);
+      setIsHeroCutScrolling(false);
+      animationFrame = requestAnimationFrame(() => {
+        animationFrame = requestAnimationFrame(() => {
+          animationFrame = undefined;
+          setIsHeroCutScrolling(true);
+          animationResetTimer = setTimeout(() => {
+            animationResetTimer = undefined;
+            setIsHeroCutScrolling(false);
+          }, 600);
+        });
+      });
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', handleScroll);
-      clearTimeout(scrollEndTimer);
+      clearTimeout(animationResetTimer);
       if (animationFrame !== undefined) cancelAnimationFrame(animationFrame);
     };
-  }, [view]);
+  }, [hydrated, view]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);

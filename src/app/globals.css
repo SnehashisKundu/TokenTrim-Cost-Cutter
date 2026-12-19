@@ -258,12 +258,14 @@ button:disabled {
   transform: translate(-50%, -50%) rotate(42deg);
 }
 
-.entry-hero h1:is(:hover, .is-scroll-active) .hero-cutout {
-  transform: translateY(-2px);
-}
+@media (hover: hover) {
+  .entry-hero h1:hover .hero-cutout {
+    transform: translateY(-2px);
+  }
 
-.entry-hero h1:is(:hover, .is-scroll-active) .hero-cutout::before {
-  transform: rotate(0deg) scale(1.04);
+  .entry-hero h1:hover .hero-cutout::before {
+    transform: rotate(0deg) scale(1.04);
+  }
 }
 
 .entry-hero h1.is-scroll-active .hero-cutout {
