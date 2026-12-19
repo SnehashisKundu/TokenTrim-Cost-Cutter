@@ -1,32 +1,73 @@
-# What I build? 
-Companies often waste money running routine tasks like ticket tagging or basic support chats on expensive frontier LLMs. I built TokenTrim, a free, no-login audit tool where teams describe their workload in plain English and get a deterministic breakdown of exact savings across model right-sizing, prompt caching, batching, and smart routing—plus a PII-stripped shareable report for their team.
+# TokenTrim
 
+TokenTrim is a free LLM workload cost-audit tool. Describe a workload or enter its details manually to compare current spend with potential savings from model right-sizing, prompt caching, batch pricing, and smart routing. Reports can be saved and shared with a team.
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+**Live app:** [ai-tracker-cost-cutter.vercel.app](https://ai-tracker-cost-cutter.vercel.app/)
 
-## Getting Started
+## Features
 
-First, run the development server:
+- Turn a plain-English workload description into editable workload fields.
+- Calculate estimated monthly and annual savings from published model pricing.
+- Review a detailed cost report and save a shareable report.
+- Optionally email the report.
+- Keep workload inputs in the browser so they are restored on return.
+
+## Tech stack
+
+- Next.js App Router, React, and TypeScript
+- Tailwind CSS
+- Zod for request and workload validation
+- Gemini for optional plain-English workload intake
+- Supabase for saved reports and Resend for optional email delivery
+
+## Getting started
+
+Install dependencies and start the development server:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-- **Live Deployed App:** https://ai-tracker-cost-cutter.vercel.app
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Set local values in `.env.local` and deployment values in the hosting provider's environment settings. Never commit API keys or service-role credentials; keep secret keys server-side.
 
-## Production smoke test screenshots
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | No | Enables AI workload intake. Without it, users can enter workloads manually. |
+| `NEXT_PUBLIC_SUPABASE_URL` | For saved reports | Supabase project URL. |
+| `SUPABASE_SERVICE_ROLE_KEY` | For saved reports | Server-only key used to save and read reports. |
+| `RESEND_API_KEY` | No | Enables report emails. |
+| `NEXT_PUBLIC_SITE_URL` | No | Base URL used in report links; defaults to the request origin. |
+| `DAILY_LLM_REQUEST_CAP` | No | Daily AI-intake request cap; defaults to `2000`. |
 
-Screenshots from the live production smoke tests are in [`public/screenshots`](public/screenshots). See the [build log](BUILD_LOG.md) for the test summary.
+## Checks
+
+```bash
+npm run lint
+npm test
+npm run build
+```
+
+## Production performance checks
+
+Run Lighthouse against a production build, not `npm run dev`. The development server includes Next.js development and hot-reload work that can distort blocking-time results.
+
+```bash
+npm run build
+npm start
+```
+
+Then audit [http://localhost:3000](http://localhost:3000), or audit the deployed app. Lighthouse values vary by device, network, cache, and audit mode; record those conditions with each result.
+
+The shared Lighthouse screenshot from `2026-12-18` showed FCP/LCP of `0.9 s`, Speed Index `2.0 s`, CLS `0`, and TBT `1,200 ms`. The audit was marked as local development while a production URL was also supplied, so confirm the target and mode before treating those numbers as a production baseline.
+
+## Production smoke tests
+
+Screenshots from production smoke tests are in [`public/screenshots`](public/screenshots). See [`BUILD_LOG.md`](BUILD_LOG.md) for the test summary.
 
 | Workflow | Screenshot |
 | --- | --- |
@@ -38,26 +79,3 @@ Screenshots from the live production smoke tests are in [`public/screenshots`](p
 | Email delivery | ![Email delivery](public/screenshots/email.png) |
 | Public report, page 1 | ![Public report, page 1](public/screenshots/report1p.png) |
 | Public report, page 2 | ![Public report, page 2](public/screenshots/report2p.png) |
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-
-
-### Mobile Lighthouse Audit (2026-12-17)
-URL tested: `https://ai-tracker-cost-cutter.vercel.app` (Emulated Moto G Power, Slow 4G)
-- **Performance:** 89 / 100 (FCP 1.1s, LCP 1.1s, CLS 0, TBT 440ms)
-- **Accessibility:** 100 / 100
-- **Best Practices:** 100 / 100
-- **SEO:** 100 / 100
